@@ -201,6 +201,15 @@
     #side .side-foot{flex:none}
     main{position:sticky;top:64px}
   }
+
+  /* ---- 选中即看图：左栏在视口内独立滚动，右栏三图钉住不随滚动消失 ---- */
+  @media (min-width:1101px){
+    #side{height:calc(100vh - 72px);display:flex;flex-direction:column;overflow:hidden}
+    #wlist{flex:0 0 auto;max-height:32vh;min-height:0;overflow:auto}
+    #candList{flex:1 1 auto;max-height:none;min-height:150px;overflow:auto}
+    #side .side-foot{flex:none}
+    main{position:sticky;top:64px}
+  }
 </style>
 </head>
 <body>

@@ -14,7 +14,8 @@
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36';
 const UT = 'bd1d9ddb04089700cf9c27f6f7426281';
 const FIELDS = 'f12,f14,f2,f3,f62,f184,f66,f69,f72,f75';
-const BATCH = 45;
+const BATCH = 20;
+const RETRY = 2;
 
 const BASE = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -41,6 +42,8 @@ function wan(v) {
   const n = num(v);
   return n == null ? null : Math.round(n / 1e4);
 }
+
+async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function oneBatch(codes) {
   const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&ut=${UT}`
@@ -95,13 +98,22 @@ export async function onRequest(context) {
 
   const chunks = [];
   for (let i = 0; i < codes.length; i += BATCH) chunks.push(codes.slice(i, i + BATCH));
-  const settled = await Promise.allSettled(chunks.map(oneBatch));
   const items = {};
   let okBatch = 0;
-  for (const s of settled) {
-    if (s.status !== 'fulfilled') continue;
+  const errs = [];
+  for (const chunk of chunks) {                 // 串行 + 重试：东财对短时并发很敏感
+    let got = null;
+    for (let attempt = 0; attempt < RETRY && !got; attempt++) {
+      try {
+        got = await oneBatch(chunk);
+      } catch (e) {
+        errs.push(String(e && e.message || e));
+        if (attempt + 1 < RETRY) await sleep(350);
+      }
+    }
+    if (!got) continue;
     okBatch += 1;
-    Object.assign(items, s.value);
+    Object.assign(items, got);
   }
 
   const missing = codes.filter(c => !items[c]);
@@ -110,7 +122,8 @@ export async function onRequest(context) {
   }
 
   const body = JSON.stringify({
-    ok: true, ts: Date.now(), items, missing, batches: `${okBatch}/${chunks.length}`, src: 'eastmoney',
+    ok: true, ts: Date.now(), items, missing, batches: `${okBatch}/${chunks.length}`,
+    err: errs.length ? errs.slice(0, 2) : undefined, src: 'eastmoney',
   });
   const res = new Response(body, {
     headers: { ...BASE, 'Cache-Control': 'public, max-age=45' },

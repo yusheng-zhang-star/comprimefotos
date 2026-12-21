@@ -346,6 +346,68 @@ html[data-theme="D"] #side .cand-h,
 html[data-theme="D"] #side .cnt,
 html[data-theme="D"] #side .note,
 html[data-theme="D"] #side small{color:#a9b6ae!important}
+
+/* ---- 选股公式选项卡：苹顶与 xpg30 数据/状态完全分开 ---- */
+#strategyTabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 8px 7px;border-top:1px solid #eef2f6;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+.strategy-tab{height:30px;padding:0 5px;border:1px solid #dbe2ea;border-radius:7px;background:#fff;color:#52606d;font-size:11.5px;line-height:28px;white-space:nowrap}
+.strategy-tab:hover{background:#eef2f7}
+.strategy-tab em{font-style:normal;font-variant-numeric:tabular-nums;margin-left:3px;padding:0 4px;border-radius:5px;background:#eef2f7;color:#64748b;font-size:10px}
+.strategy-tab[data-strategy="pingding"].on{background:#fff7ed;border-color:#fb923c;color:#c2410c;font-weight:700}
+.strategy-tab[data-strategy="pingding"].on em{background:#ffedd5;color:#c2410c}
+.strategy-tab[data-strategy="xpg30"].on{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8;font-weight:700}
+.strategy-tab[data-strategy="xpg30"].on em{background:#dbeafe;color:#1d4ed8}
+.xpg-only{display:none}
+body.strategy-xpg .xpg-only{display:block}
+body.strategy-xpg .pingding-only{display:none!important}
+body.strategy-xpg #enhToolbar,
+body.strategy-xpg #enhTimeline,
+body.strategy-xpg #enhSentiment,
+body.strategy-xpg #enhSnapBar,
+body.strategy-xpg #enhFund{display:none!important}
+.pgbar.xpg{background:#eff6ff;border-bottom-color:#dbeafe;color:#1e40af}
+.pgbar.xpg .tag{background:#2563eb}
+.xpg-head{padding:8px 10px 6px;border-top:1px solid #e5e7eb;background:#f5f9ff}
+body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.xpg-head b{font-size:12px;color:#1e40af}
+.xpg-head em{font-style:normal;font-size:10px;color:#1d4ed8;background:#dbeafe;border-radius:4px;padding:1px 4px}
+.xpg-head small{flex:1 1 100%;font-size:10px;color:var(--tsub,#6b7280);line-height:1.45}
+#xpgFreshBar{margin:6px 8px;padding:5px 7px;font-size:11px}
+#xpgFbSub{display:block;margin-top:2px;color:var(--tsub,#9ca3af);font-size:10.5px;line-height:1.45}
+#xpgList .witem.cand .wmain{padding-right:25px}
+.xpg-sub{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;font-size:9.5px;line-height:1.45;color:var(--tsub,#6b7280);font-variant-numeric:tabular-nums}
+.xpg-sub b{font-weight:600;color:#1d4ed8}
+.xpg-sub .xpg-up b{color:#b91c1c}
+.xpg-none{font-size:11px;color:var(--tsub,#9ca3af);text-align:center;padding:14px 8px;line-height:1.7}
+#xpgFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
+@media (min-width:1101px){
+  body.strategy-xpg #xpgList{flex:1 1 0;max-height:none;min-height:150px;overflow:auto}
+}
+@media (max-width:1100px){
+  body.strategy-xpg #xpgList{display:flex;flex-wrap:wrap;max-height:190px}
+  #strategyTabs{padding:7px 10px}
+  .strategy-tab{height:32px;font-size:12px}
+}
+@media (max-width:600px){
+  /* 原状态条在窄屏仍不换行，会把「手动刷新」推出屏；仅允许其换行，不改变功能。 */
+  .status{width:100%;min-width:0;flex-wrap:wrap;white-space:normal;row-gap:6px}
+  .status #refreshInfo{flex:1 1 100%;min-width:0}
+  .status #eyeBtn{margin-left:auto}
+}
+html[data-theme] #strategyTabs,
+html[data-theme] .xpg-head,
+html[data-theme] #xpgFreshBar{background:var(--tsoft)!important;border-color:var(--tbord)!important}
+html[data-theme] .strategy-tab:not(.on){background:var(--tsurf)!important;border-color:var(--tbord)!important;color:var(--tfg)!important}
+html[data-theme] .strategy-tab.on{color:#fff!important}
+html[data-theme] .strategy-tab[data-strategy="pingding"].on{background:#c2410c!important;border-color:#c2410c!important}
+html[data-theme] .strategy-tab[data-strategy="xpg30"].on{background:#2563eb!important;border-color:#2563eb!important}
+html[data-theme="D"] #xpgHead b{color:#93c5fd!important}
+html[data-theme="D"] #xpgList .witem{background:var(--tsoft)!important;color:var(--tfg)!important}
+html[data-theme="D"] #xpgList .witem.sel{background:#26374a!important}
+html[data-theme] .strategy-tab em{background:rgba(100,116,139,.16)!important;color:inherit!important}
+html[data-theme="D"] #xpgList .wpx{color:#cdd8d0!important}
+html[data-theme="D"] #xpgList .wpx.up{color:#ff8f87!important}
+html[data-theme="D"] #xpgList .wpx.down{color:#63dd92!important}
+html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
 </style>
 
 </head>
@@ -375,15 +437,28 @@ html[data-theme="D"] #side small{color:#a9b6ae!important}
       <button id="delSel" disabled>删除选中</button>
       <span>点列表选中，右侧只显示这一只的 30分 / 日线 / 周线</span>
     </div>
-        <h3 class="cand-h">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
-    <div id="freshBar" class="freshbar" title="点击立即刷新">
+    <div id="strategyTabs" role="tablist" aria-label="选股公式">
+      <button type="button" class="strategy-tab on" data-strategy="pingding" role="tab" aria-selected="true" aria-controls="candList">苹顶突破<em id="pdTabCount">0</em></button>
+      <button type="button" class="strategy-tab" data-strategy="xpg30" role="tab" aria-selected="false" aria-controls="xpgList">30分钟选股<em id="xpgTabCount">--</em></button>
+    </div>
+    <h3 class="cand-h pingding-only" id="pgHead">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
+    <div id="freshBar" class="freshbar pingding-only" title="点击立即刷新">
       <span id="fbMain">数据加载中…</span>
       <span id="fbFlow"></span>
     </div>
-    <div class="wlist" id="candList"></div>
+    <div class="wlist pingding-only" id="candList" role="tabpanel"></div>
+    <div class="xpg-head xpg-only" id="xpgHead">
+      <b>放量大阳突破</b><em id="xpgCount">0 只</em>
+      <small>30分钟已收盘bar · 本根涨＞4.5% · MA5＞MA60＞MA250</small>
+    </div>
+    <div id="xpgFreshBar" class="freshbar xpg-only" title="点击刷新30分钟选股">
+      <span id="xpgFbMain">等待首次扫描…</span>
+      <span id="xpgFbSub">信号对应一根已收盘的30分钟K线</span>
+    </div>
+    <div class="wlist xpg-only" id="xpgList" role="tabpanel"></div>
     <div class="side-foot">
       <button id="importBtn">全部加入自选</button>
-      <span>点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进</span>
+      <span id="candFootNote">点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进</span>
     </div>
   </aside>
   <main>
@@ -450,6 +525,7 @@ html[data-theme="D"] #side small{color:#a9b6ae!important}
   下方分时图为当日 9:30–11:30 / 13:00–15:00 每分钟收盘价与均价（累计成交额/累计成交量），蓝线为价格、黄线为均价、虚线为昨收；开盘前或休市时显示最近一个交易日的分时。五档盘口为买一~买五 / 卖一~卖五的申报价与申报量（手），外盘/内盘为当日主动买/主动卖累计手数。逐笔成交显示最近 20 笔（时间、成交价、手数、金额、主动买卖方向，价格红色=主动买、绿色=主动卖、灰色=中性盘），可上下滑动查看。
   30 分钟 K 线为不复权，日线 / 周线为前复权。默认根数：30 分钟 60 根（约 8 个交易日）、日线 120 根（约半年）、周线 100 根（约 2 年），可用每张图下方按钮或滚轮/拖动调整。
   自选列表不限 9 只（上限 200 只）：页面同一时刻只画<b>选中那一只</b>的三张图，所以列表可以放很多只；切换股票时另外两只不会占资源。「苹顶突破 V1.3」选股结果只放在左侧<b>待选区</b>，点「＋」才加入自选（不会自动塞进你的自选）；待选区里的股票也可以直接点开看三张图。本面板只做形态研判，不构成投资建议。
+  <p id="xpgFormulaFooter" class="xpg-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含当前根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；当前为阳线且收盘突破前5根最高价；当前实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤当前实体的0.6；当前收盘/上一根收盘＞1.045（本根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；只判断最新已收盘bar，不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
 </footer>
 
 <script>/* ECharts 5.5.1 (Apache-2.0) 内联，离线可用，不依赖CDN */
@@ -559,9 +635,33 @@ PINGGUO.items.forEach(it => { const s = normSym(it.code); if (s) pgMap[s] = it; 
 // 待选区：苹顶突破选出来的股票，全部只列在这里，用户点「＋」才进自选（不自动加入）
 const candSyms = PINGGUO.items.map(it => normSym(it.code)).filter(s => s && validSym(s));
 const candSet = new Set(candSyms);
-function quoteSyms(){                 // 需要拉实时价的股票 = 自选 + 待选（去重）
+
+/* 独立公式策略仓：最新 doc / map / 顺序 / 集合都不与苹顶混用。
+   后续新增公式时增加一个同结构 store、选项卡和 renderer 即可。 */
+const STRATEGY_KEY = 'wb_stock_active_strategy_v1';
+let activeStrategy = lsGet(STRATEGY_KEY) === 'xpg30' ? 'xpg30' : 'pingding';
+const strategyStore = {
+  xpg30: {doc: null, map: Object.create(null), syms: [], set: new Set(),
+          loading: false, error: '', notFound: false, lastLoad: 0},
+};
+function activeSyms(){
+  if (activeStrategy === 'pingding') return candSyms;
+  const st = strategyStore[activeStrategy];
+  return st ? st.syms : [];
+}
+function activeSet(){
+  if (activeStrategy === 'pingding') return candSet;
+  const st = strategyStore[activeStrategy];
+  return st ? st.set : new Set();
+}
+function activeItem(sym){
+  if (activeStrategy === 'pingding') return pgMap[sym] || null;
+  const st = strategyStore[activeStrategy];
+  return (st && st.map[sym]) || null;
+}
+function quoteSyms(){                 // 需要拉实时价的股票 = 自选 + 当前策略候选（去重）
   const out = watch.slice();
-  candSyms.forEach(s => { if (!out.includes(s)) out.push(s); });
+  activeSyms().forEach(s => { if (!out.includes(s)) out.push(s); });
   return out;
 }
 
@@ -1283,7 +1383,7 @@ function chartCtrl(k, act){
 function updateDetailHeader(){
   if (!selected) return;
   renderBook();
-  const pg = pgMap[selected], q = qCache[selected];
+  const pg = activeItem(selected), q = qCache[selected];
   if (!q) {
     $('#dName').textContent = pg ? pg.name : selected.slice(2);
     $('#dCode').textContent = selected.slice(2);
@@ -1307,7 +1407,33 @@ function updateDetailHeader(){
 }
 
 function renderPgBar(){
-  const bar = $('#pgBar'), pg = selected && pgMap[selected];
+  const bar = $('#pgBar');
+  if (activeStrategy === 'xpg30') {
+    const pg = selected && strategyStore.xpg30.map[selected];
+    if (!pg) { bar.style.display = 'none'; bar.innerHTML = ''; bar.className = 'pgbar'; return; }
+    const n = (v, d=2) => Number.isFinite(+v) ? (+v).toFixed(d) : '--';
+    bar.className = 'pgbar xpg';
+    bar.style.display = 'flex';
+    bar.innerHTML =
+      '<span class="tag">30分钟选股</span>' +
+      '<b>放量大阳突破</b>' +
+      '<span>信号bar <b>' + xEsc(pg.bar_time || pg.bar || (strategyStore.xpg30.doc && strategyStore.xpg30.doc.bar_time) || '--') + '</b></span>' +
+      '<span>本根涨幅 <b>+' + n(pg.chg) + '%</b></span>' +
+      '<span>实体/前5均实体 <b>' + n(pg.bodyRatio) + '×</b></span>' +
+      '<span>前5振幅 ' + n(pg.amp15) + '%</span>' +
+      '<span>前5高 ' + n(pg.edge) + '</span>' +
+      '<span>' + (pg.upperRatio == null ? '光头' : '实体/上影 ' + n(pg.upperRatio)) + '</span>' +
+      '<span>MA5/60/250 ' + n(pg.ma5) + '/' + n(pg.ma60) + '/' + n(pg.ma250) + '</span>' +
+      '<span>信号价 ' + n(pg.price) + '</span>' +
+      (watch.includes(selected) ? '' :
+        '<button id="pgAdd" style="margin-left:auto;height:24px;padding:0 10px;font-size:12px;border-radius:6px;border:1px solid #2563eb;background:#2563eb;color:#fff">＋ 加入自选</button>');
+    const addX = bar.querySelector('#pgAdd');
+    if (addX) addX.addEventListener('click', () => addToWatch(selected));
+    return;
+  }
+
+  const pg = selected && pgMap[selected];
+  bar.className = 'pgbar';
   if (!pg) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
   bar.style.display = 'flex';
   bar.innerHTML =
@@ -1383,7 +1509,9 @@ function renderSide(){
   $('#importBtn').disabled = !left;
   $('#delSel').disabled = !(selected && watch.includes(selected));
   // 行情可能已在缓存里：重建 DOM 后立刻回填一次
-  watch.concat(candSyms).forEach(updateSideItem);
+  watch.concat(candSyms, strategyStore.xpg30.syms).forEach(updateSideItem);
+  renderXpgList();
+  syncStrategyChrome();
 }
 
 function updateSideItem(sym){
@@ -1402,7 +1530,7 @@ function updateSideItem(sym){
 
 function selectSym(sym, opts){
   opts = opts || {};
-  if (!watch.includes(sym) && !candSet.has(sym)) return;
+  if (!watch.includes(sym) && !activeSet().has(sym)) return;
   selected = sym;
   detail.sym = sym;
   lsSet(SEL_KEY, sym);
@@ -1441,7 +1569,7 @@ function addToWatch(sym){
   detail.sym = sym;
   lsSet(SEL_KEY, sym);
   renderSide();
-  hint('已加入自选：' + ((pgMap[sym] && pgMap[sym].name) || sym.slice(2)));
+  hint('已加入自选：' + ((qCache[sym] && qCache[sym].name) || (activeItem(sym) && activeItem(sym).name) || sym.slice(2)));
   refreshQuotes(true);
   selectSym(sym, {scrollDetail: true});
 }
@@ -1459,16 +1587,18 @@ function deleteSym(sym){
   $('#detail').style.display = has ? 'block' : 'none';
   renderSide();
   if (wasSel) {
-    const next = watch[Math.min(idx, watch.length - 1)] || candSyms[0];
+    const next = watch[Math.min(idx, watch.length - 1)] || activeSyms()[0];
     if (next) selectSym(next, {scrollDetail: false});
   }
   hint('已移出 ' + sym.slice(2));
 }
 
-/* ================= 苹顶突破选股：全部加入自选（可手动点） ================= */
+/* ================= 当前策略：全部加入自选（可手动点） ================= */
 function importAllCandidates(){
   let added = 0;
-  candSyms.forEach(sym => {
+  const syms = activeSyms();
+  const strategyName = activeStrategy === 'xpg30' ? '30分钟选股' : '苹顶选股';
+  syms.forEach(sym => {
     if (!watch.includes(sym) && watch.length < MAX) { watch.push(sym); added++; }
   });
   if (added) {
@@ -1479,7 +1609,7 @@ function importAllCandidates(){
     $('#detail').style.display = 'block';
     if (!selected) selectSym(watch[0], {scrollDetail: false});
   }
-  hint(added ? ('已加入自选 ' + added + ' 只苹顶选股') : '苹顶选股已全部在自选里');
+  hint(added ? ('已加入自选 ' + added + ' 只' + strategyName) : (strategyName + '已全部在自选里'));
   return added;
 }
 
@@ -2519,7 +2649,220 @@ function boot(){
   setTimeout(paintList, 9000);
 })();
 
+/* ================= 独立策略：30分钟放量大阳 ================= */
+function xEsc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+function xpgNum(v, digits=2){
+  const n = +v;
+  return Number.isFinite(n) ? n.toFixed(digits) : '--';
+}
+function xpgState(){ return strategyStore.xpg30; }
+function xpgLeft(){
+  return xpgState().syms.filter(s => !watch.includes(s)).length;
+}
+function syncStrategyChrome(){
+  const isX = activeStrategy === 'xpg30';
+  document.body.classList.toggle('strategy-xpg', isX);
+  document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
+    const on = btn.dataset.strategy === activeStrategy;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.tabIndex = on ? 0 : -1;
+  });
+  const pdLeft = candSyms.filter(s => !watch.includes(s)).length;
+  const xLeft = xpgLeft();
+  const xTotal = xpgState().syms.length;
+  $('#pdTabCount').textContent = candSyms.length;
+  $('#xpgTabCount').textContent = xpgState().doc ? xTotal : '--';
+  $('#xpgCount').textContent = xpgState().doc ? (xTotal + ' 只') : '--';
+  $('#xpgCount').title = '未加入自选 ' + xLeft + ' 只';
+  $('#pdTabCount').title = '命中 ' + candSyms.length + ' 只，未加入自选 ' + pdLeft + ' 只';
+  $('#xpgTabCount').title = '命中 ' + xTotal + ' 只，未加入自选 ' + xLeft + ' 只';
+  const left = isX ? xLeft : pdLeft;
+  $('#candCount').textContent = pdLeft + ' 只';
+  $('#importBtn').textContent = '全部加入自选 (' + left + ')';
+  $('#importBtn').disabled = !left;
+  $('#candFootNote').textContent = isX
+    ? '点候选看30分钟/K线；点「＋」才加入自选。信号在每根30分钟K线收盘后更新。'
+    : '点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进';
+  const empty = $('#empty');
+  if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
+  empty.textContent = isX
+    ? '还没有自选股 —— 可在顶部输入代码，或在左侧「30分钟选股」里点「＋」加入；点候选本身可先看K线和盘口。'
+    : empty.dataset.pingdingText;
+}
+function renderXpgFresh(){
+  const st = xpgState(), main = $('#xpgFbMain'), sub = $('#xpgFbSub');
+  if (!main || !sub) return;
+  if (st.loading && !st.doc) {
+    main.textContent = '正在读取独立30分钟选股…';
+    sub.textContent = '不会混用苹顶突破候选';
+    return;
+  }
+  if (!st.doc) {
+    main.textContent = st.error ? '读取失败，暂无上一版数据' : (st.notFound ? '等待首次扫描结果' : '暂无已发布结果');
+    sub.textContent = st.error ? st.error.slice(0, 80) : '云端将在30分钟bar收盘后计算；此处不回退苹顶数据';
+    return;
+  }
+  const d = st.doc;
+  const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const stale = d.staleSession || (d.date && d.date !== today);
+  const bar = String(d.bar_time || d.bar || '--');
+  main.innerHTML = '<span class="fbdot" style="' + (stale ? 'background:#f59e0b' : '') + '"></span>' +
+    '信号bar ' + xEsc(bar.slice(5)) + ' · 已收盘' + (stale ? ' · 最近交易日' : '');
+  const cov = Number.isFinite(+d.coverage) ? '覆盖' + (+d.coverage * 100).toFixed(0) + '%' : '';
+  const matched = Number.isFinite(+d.barMatch) ? '同bar ' + (+d.barMatch * 100).toFixed(0) + '%' : '';
+  sub.textContent = '扫描 ' + (d.scan || '--') + ' · 命中 ' + (d.count == null ? st.syms.length : d.count) +
+    ' · ' + [cov, matched].filter(Boolean).join(' · ') + (st.loading ? ' · 刷新中…' : '') +
+    (st.error ? ' · 本次刷新失败，保留上一版' : '');
+}
+function renderXpgList(){
+  const cl = $('#xpgList');
+  if (!cl) return;
+  const st = xpgState();
+  const oldScroll = cl.scrollTop || 0;
+  cl.innerHTML = '';
+  if (!st.syms.length) {
+    let msg = '最近已收盘bar暂无命中';
+    if (st.loading && !st.doc) msg = '正在读取30分钟选股…';
+    else if (!st.doc && st.error) msg = '读取失败<br>' + xEsc(st.error.slice(0, 60));
+    else if (!st.doc) msg = '等待首次扫描结果<br><span style="font-size:10px">不会显示苹顶突破候选</span>';
+    else if (st.doc && st.doc.bar_time) msg = '该bar没有符合全部条件的股票<br><span style="font-size:10px">' + xEsc(st.doc.bar_time) + '</span>';
+    cl.innerHTML = '<div class="xpg-none">' + msg + '</div>';
+    renderXpgFresh();
+    return;
+  }
+  st.syms.forEach(sym => {
+    const it = st.map[sym] || {};
+    const inWatch = watch.includes(sym);
+    const q = qCache[sym];
+    const el = document.createElement('div');
+    el.className = 'witem ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
+    el.dataset.sym = sym;
+    el.title = 'MA5/60/250 ' + xpgNum(it.ma5) + '/' + xpgNum(it.ma60) + '/' + xpgNum(it.ma250) +
+      '；前5振幅 ' + xpgNum(it.amp15) + '%；前5高 ' + xpgNum(it.edge);
+    const body =
+      '<div class="wl1"><span class="wname">' + xEsc((q && q.name) || it.name || sym.slice(2)) + '</span>' +
+        '<span class="wpct flat">--</span></div>' +
+      '<div class="wl2"><span class="wcode">' + sym.slice(2) + '</span>' +
+        '<span class="pill b">30分</span>' +
+        (inWatch ? '<span class="pill c">已在自选</span>' : '') +
+        '<span class="wpx flat">' + xpgNum(it.price) + '</span></div>' +
+      '<div class="xpg-sub"><span class="xpg-up">本根 <b>+' + xpgNum(it.chg) + '%</b></span>' +
+        '<span>实体 <b>' + xpgNum(it.bodyRatio) + '×</b></span>' +
+        '<span>振幅 ' + xpgNum(it.amp15) + '%</span></div>';
+    if (inWatch) {
+      el.innerHTML = body;
+      el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
+    } else {
+      el.innerHTML = '<div class="wmain">' + body + '</div><button class="addbtn" title="加入自选">＋</button>';
+      el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
+      el.querySelector('.addbtn').addEventListener('click', ev => {
+        ev.stopPropagation();
+        addToWatch(sym);
+      });
+    }
+    cl.appendChild(el);
+    updateSideItem(sym);
+  });
+  cl.scrollTop = oldScroll;
+  renderXpgFresh();
+}
+function loadXpgCandidates(force){
+  const st = xpgState();
+  if (st.loading) return Promise.resolve();
+  st.loading = true;
+  st.error = '';
+  renderXpgFresh();
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
+  return fetch('/stock/candidates.json?strategy=xpg30&t=' + Date.now(), {
+    cache: 'no-store', signal: ctrl ? ctrl.signal : undefined,
+    headers: {'Accept': 'application/json'},
+  }).then(async r => {
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (r.status === 404) return {notFound: true, doc: null};
+    if (!r.ok || !j || !Array.isArray(j.items)) throw new Error('HTTP ' + r.status + ' 数据格式异常');
+    return {notFound: false, doc: j};
+  }).then(res => {
+    const doc = res.doc;
+    const map = Object.create(null), syms = [], set = new Set();
+    if (doc) {
+      (doc.items || []).forEach(it => {
+        const sym = normSym(it && it.code);
+        if (!sym || !validSym(sym) || set.has(sym)) return;
+        set.add(sym); syms.push(sym); map[sym] = it;
+      });
+    }
+    st.doc = doc;
+    st.map = map;
+    st.syms = syms;
+    st.set = set;
+    st.notFound = res.notFound;
+    st.lastLoad = Date.now();
+    st.error = '';
+    renderSide();
+    if (selected && st.map[selected]) {
+      renderPgBar();
+      updateDetailHeader();
+    }
+    refreshQuotes(true);
+  }).catch(err => {
+    st.error = (err && err.name === 'AbortError') ? '请求超时' : ((err && err.message) || '网络异常');
+    // 刷新失败不清空已有 st.doc / st.syms，避免网络抖动把上一版结果清空。
+    renderXpgList();
+  }).finally(() => {
+    if (timer) clearTimeout(timer);
+    st.loading = false;
+    renderXpgFresh();
+    syncStrategyChrome();
+  });
+}
+function switchStrategy(name){
+  if (name !== 'pingding' && name !== 'xpg30') return;
+  if (activeStrategy === name) return;
+  activeStrategy = name;
+  lsSet(STRATEGY_KEY, name);
+  syncStrategyChrome();
+  renderSide();
+  renderPgBar();
+  updateDetailHeader();
+  if (name === 'xpg30') {
+    const st = xpgState();
+    if (!st.doc || Date.now() - st.lastLoad > 60000) loadXpgCandidates(true);
+  }
+  refreshQuotes(true);
+}
+document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
+  btn.addEventListener('click', () => switchStrategy(btn.dataset.strategy));
+  btn.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    const next = activeStrategy === 'pingding' ? 'xpg30' : 'pingding';
+    switchStrategy(next);
+    const target = document.querySelector('#strategyTabs [data-strategy="' + next + '"]');
+    if (target) target.focus();
+  });
+});
+$('#xpgFreshBar').addEventListener('click', () => loadXpgCandidates(true));
+$('#refreshBtn').addEventListener('click', () => loadXpgCandidates(true));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && activeStrategy === 'xpg30' && Date.now() - xpgState().lastLoad > 60000) {
+    loadXpgCandidates(true);
+  }
+});
+setInterval(() => {
+  if (!document.hidden && Date.now() - xpgState().lastLoad > 55000) loadXpgCandidates(false);
+}, 60000);
+window.__xpg30 = {refresh: () => loadXpgCandidates(true), state: xpgState};
+syncStrategyChrome();
+
 boot();
+loadXpgCandidates(false);
 })();
 </script>
 <script data-cf-analytics="v1">(function(){try{if(navigator.doNotTrack==="1")return;var ev="view";var p=location.pathname.replace(/[?#].*$/,"")||"/";var r=document.referrer;var send=function(){var b=new Blob([JSON.stringify({p:p,r:r,e:ev})],{type:"application/json"});if(navigator.sendBeacon){navigator.sendBeacon("/api/track",b);}else{fetch("/api/track",{method:"POST",body:b,keepalive:true,mode:"cors"}).catch(function(){});}};send();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var href=a.getAttribute("href")||"";if(/^https?:\/\//i.test(href)&&href.indexOf("comprimefotos.com")<0){ev="outbound";send();ev="view";}},true);}catch(e){}})();</script>

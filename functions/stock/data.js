@@ -1,8 +1,12 @@
 // Cloudflare Pages Function —— /stock/data
-// 归档/资金面数据的只读出口：GET /stock/data?key=flow/2026-12-21.json
-// 白名单与 publish.js 一致，只读、no-store；不存在的键直接 404。
+// 只读数据出口：归档、资金面、股票池，以及 xpg30 专属最新/归档。
+//   GET /stock/data?key=xpg30/candidates.json
+//   GET /stock/data?strategy=xpg30&date=2026-12-21
+// 白名单与 publish.js 对应；只读、no-store，不存在的键直接 404。
 
-const KEY_RE = /^(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json)$/; 
+const PINGDING_KEY_RE = /^(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json)$/;
+const XPG30_KEY_RE = /^xpg30\/(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
+const STRATEGIES = new Set(['pingding', 'xpg30']);
 
 const BASE = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -10,6 +14,10 @@ const BASE = {
   'CDN-Cache-Control': 'no-store',
   'Access-Control-Allow-Origin': '*',
 };
+
+function allowedKey(key) {
+  return PINGDING_KEY_RE.test(key) || XPG30_KEY_RE.test(key);
+}
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -21,26 +29,31 @@ export async function onRequest(context) {
   }
 
   const url = new URL(request.url);
+  const strategy = (url.searchParams.get('strategy') || 'pingding').trim();
+  if (!STRATEGIES.has(strategy)) {
+    return new Response(JSON.stringify({ ok: false, error: 'unknown strategy' }), { status: 400, headers: BASE });
+  }
 
-  // 列当日归档：GET /stock/data?date=2026-12-21 → { ok, date, keys:["0930","1001",...] }
-  // 面板的时间轴用它拿到「真实存在的时点」，而不是写死 09:28 这类目标时间。
+  // 列某日归档：date=YYYY-MM-DD；xpg30 必须显式传 strategy=xpg30。
   const listDate = (url.searchParams.get('date') || '').trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(listDate)) {
     const r2l = env && env.STOCK_R2;
     if (!r2l || typeof r2l.list !== 'function') {
       return new Response(JSON.stringify({ ok: false, error: 'STOCK_R2 missing' }), { status: 500, headers: BASE });
     }
-    const prefix = `stock/history/${listDate}/`;
+    const prefix = strategy === 'xpg30'
+      ? `stock/xpg30/history/${listDate}/`
+      : `stock/history/${listDate}/`;
     const listed = await r2l.list({ prefix, limit: 1000 });
     const keys = (listed.objects || [])
       .map(o => o.key.slice(prefix.length).replace('.json', ''))
       .filter(k => /^\d{4}$/.test(k))
       .sort();
-    return new Response(JSON.stringify({ ok: true, date: listDate, keys }), { status: 200, headers: BASE });
+    return new Response(JSON.stringify({ ok: true, strategy, date: listDate, keys }), { status: 200, headers: BASE });
   }
 
   let key = (url.searchParams.get('key') || '').trim().replace(/^stock\//, '');
-  if (!KEY_RE.test(key)) {
+  if (!allowedKey(key)) {
     return new Response(JSON.stringify({ ok: false, error: 'key not allowed' }), { status: 403, headers: BASE });
   }
 

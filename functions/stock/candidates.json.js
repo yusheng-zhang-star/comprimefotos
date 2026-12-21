@@ -1,18 +1,14 @@
 // Cloudflare Pages Function —— /stock/candidates.json
-// 盘中待选区：从 R2 / KV 读扫描脚本写入的最新一版，application/json + 强 no-store。
-//
-// 读取优先级：
-//   1. R2 绑定 STOCK_R2（默认方案，对象键 stock/candidates.json）
-//   2. KV 绑定 STOCK_KV（可选，键 stock:candidates）
-//   3. 都没有 / 读不到 / 不是合法 JSON → next() 回落静态文件，保证面板不白屏。
-//
-// 写入见同目录 publish.js（POST/PUT /stock/publish，凭环境变量 STOCK_PUBLISH_TOKEN）。
-//
-// 数据与原静态 candidates.json 完全同一份 JSON：
-//   { ts, label, date, scan, count, items[{code,name,level,ind,price,edge,top,retr,lvl,isNew}] }
+// 最新候选读取入口。
+//   默认 /stock/candidates.json                         → 苹顶突破（原数据键不变）
+//   /stock/candidates.json?strategy=xpg30               → 30分钟放量大阳（独立键）
+// 两者互不回退、互不覆盖；苹顶在 R2/KV 都没有数据时仍回落静态文件。
 
 const DEFAULT_KEY = 'stock:candidates';
-const R2_KEY = 'stock/candidates.json';
+const STRATEGIES = {
+  pingding: { r2: 'stock/candidates.json', kv: true, staticFallback: true },
+  xpg30: { r2: 'stock/xpg30/candidates.json', kv: false, staticFallback: false },
+};
 
 const BASE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -24,14 +20,14 @@ const BASE_HEADERS = {
 };
 
 function minutesSince(ts) {
-  // ts 形如 "2026-12-21 09:53"，北京时间
+  // ts 形如 "2026-12-21 09:53"，北京时间；兼容带秒的新扫描器。
   const t = Date.parse(String(ts).replace(' ', 'T') + '+08:00');
   if (!Number.isFinite(t)) return null;
   return Math.max(0, Math.round((Date.now() - t) / 60000));
 }
 
-function dataHeaders(doc, source, extra) {
-  const headers = { ...BASE_HEADERS, 'X-Stock-Source': source };
+function dataHeaders(doc, source, strategy, extra) {
+  const headers = { ...BASE_HEADERS, 'X-Stock-Source': source, 'X-Stock-Strategy': strategy };
   const age = minutesSince(doc && doc.ts);
   if (age !== null) {
     headers['X-Stock-Age-Min'] = String(age);
@@ -40,19 +36,19 @@ function dataHeaders(doc, source, extra) {
   return { ...headers, ...(extra || {}) };
 }
 
-async function readObject(env) {
-  // 1) R2
+async function readObject(env, strategy) {
+  const cfg = STRATEGIES[strategy];
   const r2 = env && env.STOCK_R2;
   if (r2 && typeof r2.get === 'function') {
     try {
-      const obj = await r2.get(R2_KEY);
+      const obj = await r2.get(cfg.r2);
       if (obj) return { raw: await obj.text(), source: 'r2' };
     } catch (e) {
-      console.error('[stock/candidates] R2 get failed:', e && e.message);
+      console.error('[stock/candidates] R2 get failed:', strategy, e && e.message);
     }
   }
-  // 2) KV（可选，需要带 Workers KV Storage:Edit 权限的 token 才能建）
-  const kv = env && env.STOCK_KV;
+  // KV 只属于原苹顶链路；xpg30 不读取也不回退到苹顶数据。
+  const kv = cfg.kv && env && env.STOCK_KV;
   if (kv && typeof kv.get === 'function') {
     try {
       const key = (env.STOCK_KV_KEY || DEFAULT_KEY).trim() || DEFAULT_KEY;
@@ -78,22 +74,38 @@ export async function onRequest(context) {
     });
   }
 
-  const hit = await readObject(env);
-  if (!hit) return next();                 // 未绑定 / 没数据：回落静态文件
+  const url = new URL(request.url);
+  const strategy = (url.searchParams.get('strategy') || 'pingding').trim();
+  if (!STRATEGIES[strategy]) {
+    return new Response(JSON.stringify({ ok: false, error: 'unknown strategy' }), {
+      status: 400, headers: BASE_HEADERS,
+    });
+  }
+  const cfg = STRATEGIES[strategy];
+  const hit = await readObject(env, strategy);
+  if (!hit) {
+    if (cfg.staticFallback) return next();
+    return new Response(JSON.stringify({ ok: false, strategy, error: 'not found', items: [] }), {
+      status: 404, headers: dataHeaders({}, 'none', strategy),
+    });
+  }
 
   let doc;
   try {
     doc = JSON.parse(hit.raw);
   } catch (e) {
-    console.error('[stock/candidates] 数据不是合法 JSON，回落静态');
-    return next();
+    console.error('[stock/candidates] 数据不是合法 JSON:', strategy);
+    if (cfg.staticFallback) return next();
+    return new Response(JSON.stringify({ ok: false, error: 'invalid json' }), {
+      status: 502, headers: BASE_HEADERS,
+    });
   }
 
   if (request.method === 'HEAD') {
-    return new Response(null, { status: 200, headers: dataHeaders(doc, hit.source) });
+    return new Response(null, { status: 200, headers: dataHeaders(doc, hit.source, strategy) });
   }
   return new Response(JSON.stringify(doc), {
     status: 200,
-    headers: dataHeaders(doc, hit.source),
+    headers: dataHeaders(doc, hit.source, strategy),
   });
 }

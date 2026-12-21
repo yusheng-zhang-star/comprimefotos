@@ -164,7 +164,7 @@
 .fbspark{display:inline-block;margin-left:4px;vertical-align:middle}
 /* ---- 盯盘增强 v2 ---- */
 #enhSentiment{display:flex;flex-wrap:wrap;gap:3px;padding:4px 8px 1px;font-size:10px;color:#6b7280;line-height:1.5}
-#enhSentiment .chip{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:0 5px;white-space:nowrap}
+#enhSentiment .chip{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:0 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #enhSentiment .chip.warn{background:#fff7ed;border-color:#fdba74;color:#c2410c}
 #enhSentiment .chip.bad{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
 #enhTimeline{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:2px 8px 4px}
@@ -1964,8 +1964,9 @@ function boot(){
       chips.push('<span class="chip warn" title="上游部分接口暂时不可用">部分指标缺失：' + senti.missing.join('/') + '</span>');
     }
     if (senti.inds && senti.inds.length) {
-      var top = senti.inds.slice(0, 3).map(function(x){ return x.name + x.zt; }).join(' / ');
-      chip('板块热度 ' + top, '', '涨停最集中的板块（名称+家数）');
+      senti.inds.slice(0, 3).forEach(function(x){
+        chip(x.name + ' ' + x.zt, '', '今日涨停家数最多的板块之一（名称+家数）');
+      });
     }
     if (senti.ts) chip(senti.ts, '', '情绪快照时间');
     box.innerHTML = chips.join('');

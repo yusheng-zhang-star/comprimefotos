@@ -74,6 +74,14 @@ async function oneBatch(codes) {
 }
 
 export async function onRequest(context) {
+  try {
+    return await handle(context);
+  } catch (e) {
+    return json({ ok: false, err: 'handler: ' + String(e && e.message || e) }, 500);
+  }
+}
+
+async function handle(context) {
   const { request } = context;
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: { ...BASE, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });

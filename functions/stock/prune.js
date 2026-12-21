@@ -23,6 +23,16 @@ const HDRS = {
 
 const out = (status, obj) => new Response(JSON.stringify(obj), { status, headers: HDRS });
 
+// 键名 → 可比较的时间串：history 到分钟，flow 记当天收盘，pool 视为最新
+function sortKey(k) {
+  let m = /^stock\/history\/(\d{4}-\d{2}-\d{2})\/(\d{4})\.json$/.exec(k);
+  if (m) return m[1] + m[2];
+  m = /^stock\/flow\/(\d{4}-\d{2}-\d{2})\.json$/.exec(k);
+  if (m) return m[1] + '2359';
+  if (/^stock\/pool\/latest\.json$/.test(k)) return '99999999';
+  return '00000000';
+}
+
 async function listAll(r2, prefix) {
   const acc = [];
   let cursor = undefined;
@@ -50,7 +60,7 @@ export async function onRequest(context) {
   // 汇总用量
   let files = [];
   for (const p of PREFIXES) files = files.concat(await listAll(r2, p));
-  files.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));   // 旧 → 新
+  files.sort((a, b) => (sortKey(a.key) < sortKey(b.key) ? -1 : sortKey(a.key) > sortKey(b.key) ? 1 : 0));   // 旧 → 新
   const totalBefore = files.reduce((s, f) => s + f.size, 0);
   const url = new URL(request.url);
   const maxBytes = +(url.searchParams.get('max') || env.R2_MAX_BYTES || DEFAULT_MAX);

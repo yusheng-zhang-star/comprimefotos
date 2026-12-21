@@ -1318,6 +1318,10 @@ function selectSym(sym, opts){
   $('#delSel').disabled = !watch.includes(sym);
   updateDetailHeader();
   renderPgBar();
+  // 换票先把上一只的分时/盘口/逐笔清空，避免接口失败时留着别的票的旧图
+  $('#minNote').textContent = '加载中…';
+  $('#book').innerHTML = '<div class="bk-empty">加载中…</div>';
+  $('#ticks').innerHTML = '<div class="tk-empty">加载中…</div>';
   KINDS.forEach(k => loadDetailKline(k, sym, false));
   // 分时 + 盘口 + 逐笔成交（只针对当前选中的这一只）
   detail.tick = (detail.tick && detail.tick.sym === sym) ? detail.tick : null;

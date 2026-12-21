@@ -14,7 +14,7 @@
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36';
 const UT = 'bd1d9ddb04089700cf9c27f6f7426281';
 const FIELDS = 'f12,f14,f2,f3,f62,f184,f66,f69,f72,f75';
-const BATCH = 20;
+const BATCH = 10;
 const RETRY = 2;
 
 const BASE = {
@@ -49,7 +49,7 @@ async function oneBatch(codes) {
   const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&ut=${UT}`
     + `&fields=${FIELDS}&secids=${codes.map(secid).join(',')}`;
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 8000);
+  const t = setTimeout(() => ac.abort(), 6000);
   try {
     const r = await fetch(url, {
       signal: ac.signal,

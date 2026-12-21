@@ -1,37 +1,22 @@
-# Cloudflare Pages redirects for comprimefotos.com
-# Format: from to [status]
-
-# === 博客路径重定向 ===
-# /posts/ 目录页 → 博客首页
-/posts/ /blog/ 301
-
-# 已删除/不存在的博文 → 最相关内容
-# 注意：目标必须用 clean URL（不带 .html），否则 CF Pages 会再做一次 308 重定向
-# 导致双重重定向链，Google 不收录
-/posts/comprimir-fotos-para-email/ /blog/como-comprimir-imagenes-para-whatsapp 301
-/posts/comprimir-fotos-para-email /blog/como-comprimir-imagenes-para-whatsapp 301
-
-# === 工具页别名（老 URL 保留）===
-# redimensionar-redes-sociales 工具页 CF Pages 会自动把 .html 转到 clean URL
-# 不要再写 _redirects 规则，否则会自循环（自引用）
-
-# === 其他常见 404 ===
-# /wordpress/ /2019/ 等 WordPress 扫描路径由 WAF R2 Block 规则处理，无需 _redirects
-
-# === 重复/旧文件清理 ===
-/tools/quitar-fondo-fixed /tools/quitar-fondo 301
-/tools/quitar-fondo-fixed.html /tools/quitar-fondo 301
-/contact /contacto 301
-
-# === 主机名归一：www 全部 301 到 apex，避免双主机重复内容 ===
-https://www.comprimefotos.com/* https://comprimefotos.com/:splat 308
-
-# === Catch-all: 404 ===
-/* /404.html 404
-
-# 意图撞车合并 2026-11-02：heic 两篇保留 convertir-heic-a-jpg-gratis（新模板强页）
-/blog/heic-a-jpg-gratis /blog/convertir-heic-a-jpg-gratis 301
-
-# === 站点已改为盯盘面板，原西语站首页下线 ===
+# comprimefotos.com = 盯盘面板；原西语站路径一律回根域
 /inicio / 302
 /inicio.html / 302
+/blog / 302
+/blog/* / 302
+/tools / 302
+/tools/* / 302
+/ciudades / 302
+/ciudades/* / 302
+/posts/* / 302
+/about / 302
+/about.html / 302
+/contacto / 302
+/contacto.html / 302
+/privacy / 302
+/privacy.html / 302
+/terms / 302
+/terms.html / 302
+/cookie-policy / 302
+/cookie-policy.html / 302
+/descargo / 302
+/descargo.html / 302

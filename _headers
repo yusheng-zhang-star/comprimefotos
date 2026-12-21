@@ -1,23 +1,13 @@
-# ComprimeFotos Cache Headers for Cloudflare Pages
-# UTF-8 no BOM
-# https://developers.cloudflare.com/pages/platform/headers/
-#
-# KEY RULE: CF Pages _headers merges ALL matching paths' same-name headers.
-# Setting ANY header on /* catch-all would merge with /, /tools/*, /blog/*, etc.
-# Fix: /* catch-all must NOT set ANY header — let unmatched files use defaults.
-
-# ── 404: no cache ──
+# comprimefotos.com：只剩盯盘面板，凡 HTML 一律不吃边缘缓存
 /404.html
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
 
-# ── Homepage = 盯盘面板：必须是活的，禁止边缘缓存 ──
 /
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
   Content-Type: text/html; charset=utf-8
 
-# ── 盯盘面板（/stock/ 副本）── 同样不缓存
 /stock/
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
@@ -28,136 +18,11 @@
   CDN-Cache-Control: no-store
   Content-Type: text/html; charset=utf-8
 
-# ── Tool pages ──
-/tools/*
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-
-# ── Blog pages ──
-/blog/*
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-
-# ── City pages (ciudades) ──
-/ciudades/*
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-
-# ── Clean URL pages ──
-# CRITICAL: CF Pages _headers matches URL path, NOT internal file path.
-# Users visit /about, NOT /about.html — /*.html rule does NOT match clean URLs!
-/about
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/about.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/contact
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/contact.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/contacto
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/contacto.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/privacy
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/privacy.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/terms
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/terms.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/cookie-policy
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/cookie-policy.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/descargo
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-/descargo.html
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
-  Content-Type: text/html; charset=utf-8
-
-# ── Sitemap: CDN cache 30min ──
-/sitemap.xml
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=1800
-  Content-Type: application/xml; charset=utf-8
-
-# ── Robots.txt: CDN cache 30min ──
 /robots.txt
   Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=1800
+  CDN-Cache-Control: public, max-age=600
 
-# ── Staging: noindex, nofollow (未发布内容，随 deploy . 一起上传) ──
-/staging/*
-  X-Robots-Tag: noindex, nofollow
-
-# ── CSS: CDN cache 7d, browser 7d ──
-/css/*
-  Cache-Control: public, max-age=604800
-  CDN-Cache-Control: public, max-age=604800
-
-# ── JS: CDN cache 7d, browser 7d ──
-/js/*
-  Cache-Control: public, max-age=604800, immutable
-  CDN-Cache-Control: public, max-age=604800
-
-# ── Images directory: 30d ──
-/images/*
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-# ── Image extensions ──
 /*.png
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-/*.jpg
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-/*.jpeg
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-/*.gif
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-/*.webp
-  Cache-Control: public, max-age=2592000, immutable
-  CDN-Cache-Control: public, max-age=2592000
-
-/*.svg
   Cache-Control: public, max-age=2592000, immutable
   CDN-Cache-Control: public, max-age=2592000
 
@@ -165,30 +30,6 @@
   Cache-Control: public, max-age=2592000, immutable
   CDN-Cache-Control: public, max-age=2592000
 
-# ── favicon.svg: 1y ──
-/favicon.svg
-  Cache-Control: public, max-age=31536000, immutable
-  CDN-Cache-Control: public, max-age=31536000
-
-# ── Fonts: 1y ──
-/*.woff
-  Cache-Control: public, max-age=31536000, immutable
-  CDN-Cache-Control: public, max-age=31536000
-
-/*.woff2
-  Cache-Control: public, max-age=31536000, immutable
-  CDN-Cache-Control: public, max-age=31536000
-
-/*.ttf
-  Cache-Control: public, max-age=31536000, immutable
-  CDN-Cache-Control: public, max-age=31536000
-
-# ── ads.txt: 1d ──
-/ads.txt
-  Cache-Control: public, max-age=86400
-  Content-Type: text/plain; charset=utf-8
-
-# ── Catch-all: NO headers ──
-# Cannot set ANY header here — merges with all paths above, breaking cache logic.
-# Files not matched by specific rules (ads.txt, google verification, etc.) use defaults.
-
+/*.svg
+  Cache-Control: public, max-age=2592000, immutable
+  CDN-Cache-Control: public, max-age=2592000

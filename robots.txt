@@ -1,5 +1,3 @@
-# https://comprimefotos.com/robots.txt
+# comprimefotos.com 已改为个人盯盘面板（非公开站点）
 User-agent: *
-Allow: /
-
-Sitemap: https://comprimefotos.com/sitemap.xml
+Disallow: /

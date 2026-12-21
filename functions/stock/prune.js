@@ -64,7 +64,7 @@ export async function onRequest(context) {
     headroom: Math.max(0, maxBytes - totalBefore),
   };
 
-  if (request.method === 'GET') {
+  if (request.method === 'GET' || url.searchParams.get('report') === '1') {
     return out(200, { ...usage, mode: 'report', note: 'POST 同地址执行清理' });
   }
   if (request.method !== 'POST') return out(405, { ok: false, error: 'method not allowed' });

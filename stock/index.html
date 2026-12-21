@@ -2166,6 +2166,8 @@ function boot(){
     Array.prototype.forEach.call(l2.querySelectorAll('.reso, .fbbadge, .rchip, .newtag'), function(e){ e.remove(); });
     var fr = l2.querySelector('.fchip');
     if (fr) l1.insertBefore(fr, l1.querySelector('.wpct'));
+    var px = l2.querySelector('.wpx');
+    if (px) l1.insertBefore(px, l1.querySelector('.wpct'));   // 现价上第一行，第二行才排得下徽标
   }
 
   function paintPrice(el, sym){

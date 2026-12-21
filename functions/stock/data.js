@@ -21,6 +21,24 @@ export async function onRequest(context) {
   }
 
   const url = new URL(request.url);
+
+  // 列当日归档：GET /stock/data?date=2026-12-21 → { ok, date, keys:["0930","1001",...] }
+  // 面板的时间轴用它拿到「真实存在的时点」，而不是写死 09:28 这类目标时间。
+  const listDate = (url.searchParams.get('date') || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(listDate)) {
+    const r2l = env && env.STOCK_R2;
+    if (!r2l || typeof r2l.list !== 'function') {
+      return new Response(JSON.stringify({ ok: false, error: 'STOCK_R2 missing' }), { status: 500, headers: BASE });
+    }
+    const prefix = `stock/history/${listDate}/`;
+    const listed = await r2l.list({ prefix, limit: 1000 });
+    const keys = (listed.objects || [])
+      .map(o => o.key.slice(prefix.length).replace('.json', ''))
+      .filter(k => /^\d{4}$/.test(k))
+      .sort();
+    return new Response(JSON.stringify({ ok: true, date: listDate, keys }), { status: 200, headers: BASE });
+  }
+
   let key = (url.searchParams.get('key') || '').trim().replace(/^stock\//, '');
   if (!KEY_RE.test(key)) {
     return new Response(JSON.stringify({ ok: false, error: 'key not allowed' }), { status: 403, headers: BASE });

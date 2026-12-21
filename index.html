@@ -1894,47 +1894,56 @@ function boot(){
     };
   }
 
-  /* ---------------- 今日时间轴 ---------------- */
-  var SLOTS = ['0928','0958','1028','1058','1128','1328','1358','1428','1458'];
+  /* ---------------- 今日时间轴（列 R2 里真实存在的归档） ---------------- */
+  function pct2hhmm(h){ return h.slice(0,2) + ':' + h.slice(2); }
   function paintTimeline(){
     var tl = document.getElementById('enhTimeline');
     if (!tl) return;
     tl.innerHTML = '';
+    if (!histSlots.length) {
+      tl.innerHTML = '<span style="grid-column:1/-1;font-size:10px;color:#9ca3af">今日暂无归档（等下一次选股跑完就会出现）</span>';
+      return;
+    }
     histSlots.forEach(function(h){
       var b = document.createElement('button');
-      b.textContent = h.hhmm.slice(0,2) + ':' + h.hhmm.slice(2);
-      b.className = (h.has ? 'has' : '') + (snap.mode && snap.hhmm === h.hhmm ? ' cur' : '');
-      b.disabled = !h.has;
-      b.title = h.has ? ('回看 ' + h.doc.count + ' 只候选') : '该时点没有归档';
+      b.textContent = pct2hhmm(h.hhmm);
+      b.className = (snap.mode && snap.hhmm === h.hhmm) ? 'cur' : 'has';
+      b.title = '回看 ' + pct2hhmm(h.hhmm) + ' 那一版候选';
       b.addEventListener('click', function(){
-        snap.mode = true; snap.doc = h.doc; snap.hhmm = h.hhmm;
-        applyDoc(h.doc);
-        var sb = document.getElementById(SNAP_ATTR);
-        sb.style.display = 'flex';
-        document.getElementById('enhSnapTxt').textContent =
-          '回看中：' + h.hhmm.slice(0,2) + ':' + h.hhmm.slice(2) + ' 快照 · ' + (h.doc.count || 0) + ' 只（行情仍为实时）';
-        paintTimeline();
+        b.disabled = true; b.textContent = '…';
+        loadSnap(h.hhmm).then(function(doc){
+          b.disabled = false; b.textContent = pct2hhmm(h.hhmm);
+          if (!doc) { hint('这个时点的归档读不到'); return; }
+          snap.mode = true; snap.doc = doc; snap.hhmm = h.hhmm;
+          applyDoc(doc);
+          var sb = document.getElementById(SNAP_ATTR);
+          sb.style.display = 'flex';
+          document.getElementById('enhSnapTxt').textContent =
+            '回看中：' + pct2hhmm(h.hhmm) + ' · ' + (doc.count || 0) + ' 只（行情仍为实时）';
+          paintTimeline();
+        });
       });
       tl.appendChild(b);
     });
-    if (!histSlots.length) tl.innerHTML = '<span style="font-size:11px;color:#9ca3af">今日暂无归档</span>';
+  }
+
+  function loadSnap(hhmm){
+    var date = shDate();
+    return _fetch('/stock/data?key=history/' + date + '/' + hhmm + '.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
   }
 
   function loadHistory(){
     var date = shDate();
-    var results = [];
-    SLOTS.forEach(function(hhmm){
-      results.push(
-        _fetch('/stock/data?key=history/' + date + '/' + hhmm + '.json', { cache: 'no-store' })
-          .then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(d){ return d && d.items ? { hhmm: hhmm, has: true, doc: d } : { hhmm: hhmm, has: false }; })
-          .catch(function(){ return { hhmm: hhmm, has: false }; })
-      );
-    });
-    return Promise.all(results).then(function(list){
-      histSlots = list;
-      paintTimeline();
-    });
+    return _fetch('/stock/data?date=' + date, { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var keys = (d && d.ok && d.keys) ? d.keys : [];
+        histSlots = keys.map(function(k){ return { hhmm: k }; });
+        paintTimeline();
+      })
+      .catch(function(){ histSlots = []; paintTimeline(); });
   }
 
   /* ---------------- 市场情绪温度计 ---------------- */

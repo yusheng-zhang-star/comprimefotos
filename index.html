@@ -2134,6 +2134,34 @@ function boot(){
   var TICK = {};                       // 自家逐笔大单净额（东财资金流不可用时的兜底）
   var FRESH = {};                      // 信号新鲜度 {code:{first,cnt,last}}
   var FRESHDATE = '';
+  var QMAP = {}, QAT = 0;              // 自管行情（写回 qCache，价格格一定有人填）
+
+  function loadQuote(){
+    var syms = (PINGGUO.items || []).map(function(it){ return normSym(it.code); }).filter(Boolean);
+    if (!syms.length || Date.now() - QAT < 8000) return;
+    QAT = Date.now();
+    fetch('/stock/quote?codes=' + encodeURIComponent(syms.join(',')), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok || !j.items) return;
+        QMAP = j.items;
+        if (typeof qCache === 'object' && qCache) {
+          Object.keys(QMAP).forEach(function(sym){ qCache[sym] = QMAP[sym]; });
+        }
+        paintList();
+        try { if (typeof updateDetailHeader === 'function') updateDetailHeader(); } catch (e) {}
+      })
+      .catch(function(){});
+  }
+
+  function paintPrice(el, sym){
+    var q = (typeof qCache === 'object' && qCache) ? qCache[sym] : null;
+    if (!q || !(q.price > 0)) return;
+    var px = el.querySelector('.wpx'), pct = el.querySelector('.wpct');
+    var cls = q.pct > 0 ? 'up' : (q.pct < 0 ? 'down' : 'flat');
+    if (px) { px.textContent = q.price.toFixed(2); px.className = 'wpx ' + cls; }
+    if (pct) { pct.textContent = (q.pct > 0 ? '+' : '') + q.pct.toFixed(2) + '%'; pct.className = 'wpct ' + cls; }
+  }
   function codeOf(sym){ return String(sym || '').slice(2); }
 
   // 板块战力：只用本批候选自证，不依赖外部板块行情
@@ -2234,6 +2262,7 @@ function boot(){
     Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), function(el){
       var sym = el.dataset.sym, pg = pgMap[sym] || {}, l2 = el.querySelector('.wl2');
       if (!l2) return;
+      paintPrice(el, sym);
       ['.schip', '.rchip', '.fchip', '.qchip', '.mchip'].forEach(function(c){
         Array.prototype.forEach.call(l2.querySelectorAll(c), function(e){ e.parentNode.removeChild(e); });
       });
@@ -2331,13 +2360,15 @@ function boot(){
       .catch(function(){});
   }
   function start(){
-    paintList(); loadTick(); loadMoney(); loadFresh();
+    paintList(); loadTick(); loadMoney(); loadFresh(); loadQuote();
     setInterval(function(){ if (!document.hidden) loadFresh(); }, 180000);
+    setInterval(function(){ if (!document.hidden) { loadTick(); loadQuote(); } }, 30000);
     setInterval(function(){
       if (document.hidden) return;
       paintList();
       var blank = document.querySelectorAll('#candList .witem .wpx');
       var miss = 0; for (var i = 0; i < blank.length; i++) if (blank[i].textContent === '--') miss++;
+      if (miss > 0) loadQuote();
       if (miss > 0 && typeof refreshQuotes === 'function' && Date.now() - (window.__lastQR2 || 0) > 10000) {
         window.__lastQR2 = Date.now(); try { refreshQuotes(true); } catch (e) {}
       }

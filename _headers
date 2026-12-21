@@ -11,10 +11,21 @@
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
 
-# ── Homepage (clean URL root) ──
+# ── Homepage = 盯盘面板：必须是活的，禁止边缘缓存 ──
 /
-  Cache-Control: public, max-age=0, must-revalidate
-  CDN-Cache-Control: public, max-age=43200
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Content-Type: text/html; charset=utf-8
+
+# ── 盯盘面板（/stock/ 副本）── 同样不缓存
+/stock/
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Content-Type: text/html; charset=utf-8
+
+/stock/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
   Content-Type: text/html; charset=utf-8
 
 # ── Tool pages ──

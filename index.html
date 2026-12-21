@@ -1944,7 +1944,14 @@ function boot(){
   }
 
   var _renderSide = renderSide;
-  renderSide = function(){ _renderSide.apply(this, arguments); decorate(); };
+  renderSide = function(){
+    _renderSide.apply(this, arguments); decorate();
+    // 列表重建会把价格格重置成「--」，重建完立刻补一次行情（4 秒内不重复请求）
+    if (typeof refreshQuotes === 'function' && Date.now() - (window.__lastQR || 0) > 4000) {
+      window.__lastQR = Date.now();
+      try { refreshQuotes(true); } catch (e) {}
+    }
+  };
 
   /* ---------------- 快照回放：拦截 candidates.json 的 fetch，让原有数据层照着快照渲染 ---------------- */
   function applyDoc(doc){

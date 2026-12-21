@@ -192,6 +192,15 @@
 .newtag{margin-left:3px;font-size:10px;padding:0 3px;border-radius:5px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
 .wl2{flex-wrap:wrap}
 
+
+  /* ---- 选中即看图：左栏在视口内独立滚动，右栏三图钉住不随滚动消失 ---- */
+  @media (min-width:1101px){
+    #side{height:calc(100vh - 72px);display:flex;flex-direction:column;overflow:hidden}
+    #wlist{flex:0 1 auto;max-height:30vh;min-height:0;overflow:auto}
+    #candList{flex:1 1 auto;max-height:none;min-height:140px;overflow:auto}
+    #side .side-foot{flex:none}
+    main{position:sticky;top:64px}
+  }
 </style>
 </head>
 <body>

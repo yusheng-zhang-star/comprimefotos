@@ -2095,6 +2095,7 @@ function boot(){
 /* ---- 信号质量分 + 资金证据（列表徽标 / 排序列 / 详情条） ---- */
 (function(){
   var MONEY = {};
+  var TICK = {};                       // 自家逐笔大单净额（东财资金流不可用时的兜底）
   function codeOf(sym){ return String(sym || '').slice(2); }
   function gradeCls(g){ return g === '优' ? 'q-good' : (g === '良' ? 'q-mid' : 'q-low'); }
   function fmtWan(v){
@@ -2111,7 +2112,7 @@ function boot(){
     if (!sym) { strip.style.display = 'none'; return; }
     var pg = pgMap[sym] || {}, m = MONEY[codeOf(sym)], parts = [];
     if (!m || m.net == null) {
-      var fl = (typeof flowMap !== 'undefined' && flowMap) ? flowMap[codeOf(sym)] : null;
+      var fl = TICK[codeOf(sym)];
       if (fl && fl.bigNet != null) m = { net: fl.bigNet, ratio: null, from: 'tick' };
     }
     if (pg.qscore != null) {
@@ -2155,7 +2156,7 @@ function boot(){
       }
       var m = MONEY[codeOf(sym)];
       if (!m || m.net == null) {                       // 东财资金流不可用时，退回自家逐笔大单净额
-        var fl = (typeof flowMap !== 'undefined' && flowMap) ? flowMap[codeOf(sym)] : null;
+        var fl = TICK[codeOf(sym)];
         if (fl && fl.bigNet != null) m = { net: fl.bigNet, ratio: null, from: 'tick' };
       }
       if (m && m.net != null) {
@@ -2172,6 +2173,14 @@ function boot(){
     });
     paintDetail();
   }
+  function loadTick(){
+    var d = (PINGGUO && PINGGUO.date) || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    fetch('/stock/data?key=' + encodeURIComponent('stock/flow/' + d + '.json'), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ TICK = (j && j.codes) || {}; paintList(); })
+      .catch(function(){});
+  }
   function loadMoney(){
     var codes = (PINGGUO.items || []).map(function(it){ return String(it.code); }).join(',');
     if (!codes) return;
@@ -2187,7 +2196,7 @@ function boot(){
       .catch(function(){});
   }
   function start(){
-    paintList(); loadMoney();
+    paintList(); loadTick(); loadMoney();
     setInterval(function(){ if (!document.hidden) paintList(); }, 12000);
     setInterval(function(){ if (!document.hidden) loadMoney(); }, 110000);
     document.addEventListener('click', function(e){

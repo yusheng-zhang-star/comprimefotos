@@ -252,6 +252,10 @@
   #candList.tight .witem .wcode{font-size:9.5px}
   #candList.tight .witem .wpx{font-size:11px}
   #candList.tight .witem .wname{font-size:12.5px}
+  /* 候选行：＋ 按钮不再占流，把整行宽度还给徽标（原来只剩 155px 必然折行） */
+  .witem{position:relative}
+  .witem.cand .addbtn{position:absolute;right:4px;top:6px;height:22px;padding:0 6px;font-size:11px;z-index:2}
+  .witem.cand .wmain{width:100%;padding-right:26px}
   .schip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#f8fafc;white-space:nowrap;margin-left:3px;color:#6b7280}
   .schip.s-hot{background:#fff1f2;border-color:#fecdd3;color:#b91c1c;font-weight:600}
   .schip.s-mid{background:#fefce8;border-color:#fde68a;color:#a16207}

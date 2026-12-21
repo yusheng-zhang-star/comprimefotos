@@ -162,6 +162,36 @@
 .pgspark{vertical-align:-2px;margin-left:4px}
 .fbbadge.strong{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
 .fbspark{display:inline-block;margin-left:4px;vertical-align:middle}
+/* ---- 盯盘增强 v2 ---- */
+#enhSentiment{display:flex;flex-wrap:wrap;gap:3px;padding:4px 8px 1px;font-size:10px;color:#6b7280;line-height:1.5}
+#enhSentiment .chip{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:0 5px;white-space:nowrap}
+#enhSentiment .chip.warn{background:#fff7ed;border-color:#fdba74;color:#c2410c}
+#enhSentiment .chip.bad{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+#enhTimeline{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:2px 8px 4px}
+#enhTimeline button{font:inherit;font-size:10px;padding:1px 0;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#9ca3af;cursor:pointer;line-height:1.4}
+#enhTimeline button.has{color:#111827;border-color:#cbd5e1;font-weight:600}
+#enhTimeline button.cur{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+#enhTimeline button:disabled{opacity:.45;cursor:default}
+#enhToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px 5px;font-size:10px;color:#6b7280}
+#enhToolbar .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%}
+#enhToolbar select,#enhToolbar input[type=search],#enhToolbar button{font:inherit;font-size:10px;padding:1px 4px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#374151}
+#enhToolbar select{width:auto;height:auto}
+#enhToolbar input[type=checkbox]{width:13px;height:13px;padding:0;margin:0;border-radius:3px;vertical-align:middle}
+#enhToolbar input[type=search]{width:56px;height:auto}
+#enhToolbar label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#enhToolbar .seg{display:flex;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+#enhToolbar .seg button{font:inherit;font-size:10px;padding:1px 5px;border:0;border-radius:0;background:#fff;color:#6b7280;cursor:pointer}
+#enhToolbar .seg button.on{background:#eff6ff;color:#1d4ed8;font-weight:600}
+#enhSnapBar{display:none;padding:3px 10px;font-size:11px;color:#92400e;background:#fffbeb;border-top:1px solid #fde68a;border-bottom:1px solid #fde68a;align-items:center;gap:8px}
+#enhSnapBar button{font:inherit;font-size:10px;padding:0 6px;border:1px solid #fcd34d;background:#fff;color:#92400e;border-radius:6px;cursor:pointer}
+.pstar{position:absolute;right:2px;top:2px;width:16px;height:16px;border:0;background:transparent;padding:0;font-size:13px;line-height:16px;text-align:center;color:#94a3b8;cursor:pointer;z-index:2}
+.wl1{padding-right:14px}
+.pstar.on{color:#f59e0b}
+.witem{position:relative}
+.reso{margin-left:4px;font-size:10px;padding:0 3px;border-radius:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.newtag{margin-left:3px;font-size:10px;padding:0 3px;border-radius:5px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.wl2{flex-wrap:wrap}
+
 </style>
 </head>
 <body>
@@ -1605,6 +1635,354 @@ function boot(){
   }, 60000);
 })();
 
+
+/* ================= 盯盘增强 v2（时间轴 / 排序 / 只在本次新进 / 板块共振 / 情绪温度计 / 精选） =================
+   插在 boot(); 之前，因此能拿到闭包里的 PINGGUO / pgMap / candSyms / candSet / renderSide / refreshQuotes。
+   所有网络失败都只影响自己那一条，不阻塞原有面板逻辑。 */
+(function(){
+  var PICK_KEY  = 'apple13_picks_v1';
+  var SNAP_ATTR = 'enhSnapBar';
+  var state = { sort: 'def', onlyNew: false, q: '', view: 'all' };
+  var snap  = { mode: false, doc: null, hhmm: '' };
+  var picks = loadPicks();
+  var senti = null;
+  var histSlots = [];
+
+  function loadPicks(){
+    try { var d = JSON.parse(localStorage.getItem(PICK_KEY) || '{}'); return (d && typeof d === 'object') ? d : {}; }
+    catch(e){ return {}; }
+  }
+  function savePicks(){ try { localStorage.setItem(PICK_KEY, JSON.stringify(picks)); } catch(e){} }
+
+  function shDate(){ var d = new Date(Date.now() + 8*3600*1000); return d.toISOString().slice(0,10); }
+  function shHHMM(){ var d = new Date(Date.now() + 8*3600*1000); return d.toISOString().slice(11,16).replace(':',''); }
+
+  /* ---------------- 精选星标 ---------------- */
+  function isPick(sym){ return !!picks[sym]; }
+  function togglePick(sym, ev){
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    var pg = pgMap[sym] || {};
+    if (picks[sym]) { delete picks[sym]; }
+    else {
+      picks[sym] = { name: pg.name || sym.slice(2), ind: pg.ind || '',
+                     level: pg.level || '', note: '',
+                     ts: new Date(Date.now() + 8*3600*1000).toISOString().slice(0,16).replace('T',' ') };
+    }
+    savePicks(); decorate();
+    hint(picks[sym] ? ('已加入精选：' + (picks[sym].name || sym.slice(2))) : ('已移出精选：' + sym.slice(2)));
+  }
+  function editNote(sym, ev){
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    var p = picks[sym] || { name: (pgMap[sym]||{}).name || sym.slice(2), ts: '' };
+    var v = window.prompt('给「' + p.name + '」写个精选备注（可空）', p.note || '');
+    if (v === null) return;
+    p.note = String(v).slice(0, 200);
+    picks[sym] = p; savePicks(); decorate();
+    hint('备注已保存');
+  }
+  function exportPicks(){
+    var codes = Object.keys(picks);
+    if (!codes.length) { hint('精选为空，先点☆把票收进来'); return; }
+    var lines = ['# 苹顶突破 V1.3 · 我的精选  ' + shDate().replace(/-/g,'-'), ''];
+    codes.sort().forEach(function(sym, i){
+      var p = picks[sym];
+      lines.push((i+1) + '. ' + (p.name || '') + '（' + sym.slice(2) + '）'
+        + (p.level ? ' · ' + p.level : '') + (p.ind ? ' · ' + p.ind : '')
+        + (p.note ? ' ｜ 备注：' + p.note : '') + (p.ts ? ' ｜ 加入 ' + p.ts : ''));
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'apple13-picks-' + shDate() + '.txt';
+    a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    hint('已导出 ' + codes.length + ' 只精选');
+  }
+
+  /* ---------------- 板块共振：同行业候选只数 + 当日该行业涨停家数 ---------------- */
+  function isGenericInd(name){ return /^(其它|其他|综合|未知)/.test(String(name || '').trim()); }
+  function indCounts(){
+    var m = {};
+    (PINGGUO.items || []).forEach(function(it){
+      if (!it.ind || isGenericInd(it.ind)) return;      // 「其它行业」这种大杂烩桶不算共振
+      m[it.ind] = (m[it.ind] || 0) + 1;
+    });
+    return m;
+  }
+  function indHot(name){
+    if (!senti || !senti.inds) return 0;
+    for (var i = 0; i < senti.inds.length; i++) {
+      if (senti.inds[i].name && name && senti.inds[i].name.indexOf(name) === 0) return senti.inds[i].zt;
+    }
+    return 0;
+  }
+
+  /* ---------------- DOM 骨架 ---------------- */
+  function mk(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  function ensureDom(){
+    var fb = document.getElementById('freshBar');
+    if (!fb || document.getElementById('enhSentiment')) return;
+    var box = mk('div', 'enhline', '');
+    box.id = 'enhSentiment';
+    box.innerHTML = '<span class="chip">情绪加载中…</span>';
+    var tl = mk('div', ''); tl.id = 'enhTimeline';
+    var tb = mk('div', ''); tb.id = 'enhToolbar';
+    tb.innerHTML =
+      '<div class="row"><label>排序 <select id="enhSort">'
+      + '<option value="def">快照顺序</option>'
+      + '<option value="pct">涨幅↓</option>'
+      + '<option value="room">距上沿空间↓</option>'
+      + '<option value="retr">回撤↓</option>'
+      + '<option value="code">代码</option></select></label>'
+      + '<label><input type="checkbox" id="enhNew"> 只看新进</label></div>'
+      + '<div class="row"><div class="seg"><button id="enhAll" class="on">全部</button><button id="enhMine">精选<em id="enhPickN">0</em></button></div>'
+      + '<input type="search" id="enhQ" placeholder="代码/名称">'
+      + '<button id="enhExp" title="导出精选清单（txt）">↓</button>'
+      + '<button id="enhClr" title="清空精选">×</button></div>';
+    var sb = mk('div', ''); sb.id = SNAP_ATTR;
+    sb.innerHTML = '<span id="enhSnapTxt"></span><button id="enhSnapBack">回到最新</button>';
+
+    var anchor = fb.parentNode;
+    anchor.insertBefore(box, fb.nextSibling);
+    anchor.insertBefore(tl, box.nextSibling);
+    anchor.insertBefore(tb, tl.nextSibling);
+    anchor.insertBefore(sb, tb.nextSibling);
+
+    document.getElementById('enhSort').addEventListener('change', function(e){ state.sort = e.target.value; decorate(); });
+    document.getElementById('enhNew').addEventListener('change', function(e){ state.onlyNew = e.target.checked; decorate(); });
+    document.getElementById('enhQ').addEventListener('input', function(e){ state.q = e.target.value.trim().toLowerCase(); decorate(); });
+    document.getElementById('enhAll').addEventListener('click', function(){ state.view = 'all'; paintSeg(); decorate(); });
+    document.getElementById('enhMine').addEventListener('click', function(){ state.view = 'mine'; paintSeg(); decorate(); });
+    document.getElementById('enhExp').addEventListener('click', exportPicks);
+    document.getElementById('enhClr').addEventListener('click', function(){
+      if (!Object.keys(picks).length) { hint('精选已经是空的'); return; }
+      if (!window.confirm('确定清空全部精选（不影响自选）？')) return;
+      picks = {}; savePicks(); decorate(); hint('精选已清空');
+    });
+    document.getElementById('enhSnapBack').addEventListener('click', function(){
+      snap.mode = false; snap.doc = null; snap.hhmm = '';
+      document.getElementById(SNAP_ATTR).style.display = 'none';
+      paintTimeline();
+      var fb2 = document.getElementById('freshBar');
+      if (fb2) fb2.click();                       // 借新鲜度条的刷新入口回到最新
+      hint('已回到最新数据');
+    });
+  }
+  function paintSeg(){
+    var a = document.getElementById('enhAll'), b = document.getElementById('enhMine');
+    if (!a || !b) return;
+    a.className = state.view === 'all' ? 'on' : '';
+    b.className = state.view === 'mine' ? 'on' : '';
+  }
+
+  /* ---------------- 候选列表装饰：星标 / 共振 / 新进 / 过滤 / 排序 ---------------- */
+  function decorate(){
+    var cl = document.getElementById('candList');
+    if (!cl) return;
+    ensureDom();
+    var items = Array.prototype.slice.call(cl.querySelectorAll('.witem'));
+    var inds = indCounts();
+    var pickN = document.getElementById('enhPickN');
+    if (pickN) pickN.textContent = Object.keys(picks).length;
+
+    items.forEach(function(it){
+      var sym = it.dataset.sym; if (!sym) return;
+      // 星标
+      var st = it.querySelector('.pstar');
+      if (!st) {
+        st = document.createElement('button');
+        st.className = 'pstar'; st.type = 'button'; st.title = '加入 / 移出精选';
+        st.addEventListener('click', function(e){ togglePick(sym, e); });
+        it.appendChild(st);
+      }
+      st.textContent = isPick(sym) ? '★' : '☆';
+      st.className = 'pstar' + (isPick(sym) ? ' on' : '');
+      // 共振徽标 + 新进徽标
+      var pg = pgMap[sym] || {};
+      var n = pg.ind ? (inds[pg.ind] || 0) : 0;
+      var old = it.querySelector('.reso'); if (old) old.parentNode.removeChild(old);
+      var oldNew = it.querySelector('.newtag'); if (oldNew) oldNew.parentNode.removeChild(oldNew);
+      var host = it.querySelector('.wl2');
+      if (host) {
+        if (n >= 2 && !isGenericInd(pg.ind)) {
+          var hot = indHot(pg.ind);
+          var b = mk('span', 'reso', '板块×' + n + (hot ? '·涨停' + hot : ''));
+          b.title = (pg.ind || '') + '：本次候选同板块 ' + n + ' 只' + (hot ? '，该板块今日涨停 ' + hot + ' 家' : '');
+          host.appendChild(b);
+        }
+        if (pg.isNew) { var nb = mk('span', 'newtag', '新'); nb.title = '本时点新进'; host.appendChild(nb); }
+      }
+      // 过滤
+      var okView = state.view === 'all' || isPick(sym);
+      var okNew = !state.onlyNew || !!pg.isNew;
+      var q = state.q;
+      var okQ = !q || sym.indexOf(q) >= 0 || (pg.name || '').toLowerCase().indexOf(q) >= 0 || (pg.ind || '').toLowerCase().indexOf(q) >= 0;
+      it.style.display = (okView && okNew && okQ) ? '' : 'none';
+      it.dataset.vis = (okView && okNew && okQ) ? '1' : '0';
+    });
+
+    // 排序（只动可见项的顺序，隐藏项保持在末尾）
+    var key = state.sort;
+    if (key !== 'def') {
+      var vis = items.filter(function(it){ return it.dataset.vis === '1'; });
+      vis.sort(function(a, b){
+        var pa = pgMap[a.dataset.sym] || {}, pb = pgMap[b.dataset.sym] || {};
+        var qa = qCache[a.dataset.sym] || {}, qb = qCache[b.dataset.sym] || {};
+        var va, vb;
+        if (key === 'pct')       { va = qa.pct; vb = qb.pct; }
+        else if (key === 'room') { va = pa.price && pa.top ? (pa.top - pa.price) / pa.price : null;
+                                   vb = pb.price && pb.top ? (pb.top - pb.price) / pb.price : null; }
+        else if (key === 'retr') { va = pa.retr; vb = pb.retr; }
+        else                     { return String(a.dataset.sym).localeCompare(String(b.dataset.sym)); }
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        return vb - va;
+      });
+      vis.forEach(function(it){ cl.appendChild(it); });
+    } else {
+      // 快照顺序：按 PINGGUO.items 原顺序重排
+      var order = {};
+      (PINGGUO.items || []).forEach(function(it, i){ var s = normSym(it.code); if (s) order[s] = i; });
+      items.sort(function(a, b){ return (order[a.dataset.sym] || 0) - (order[b.dataset.sym] || 0); });
+      items.forEach(function(it){ cl.appendChild(it); });
+    }
+
+    // 计数 = 可见只数
+    var shown = items.filter(function(it){ return it.dataset.vis === '1'; }).length;
+    var cc = document.getElementById('candCount');
+    if (cc) cc.textContent = shown + ' 只' + (shown !== items.length ? '（共' + items.length + '）' : '');
+    if (!items.length) {
+      cl.innerHTML = '<div class="cand-none">暂无可选结果</div>';
+    }
+  }
+
+  var _renderSide = renderSide;
+  renderSide = function(){ _renderSide.apply(this, arguments); decorate(); };
+
+  /* ---------------- 快照回放：拦截 candidates.json 的 fetch，让原有数据层照着快照渲染 ---------------- */
+  function applyDoc(doc){
+    PINGGUO.ts = String(doc.ts || '');
+    PINGGUO.label = doc.label || ('苹顶突破 V1.3 · ' + (doc.ts || ''));
+    PINGGUO.date = doc.date || '';
+    PINGGUO.scan = doc.scan || '';
+    PINGGUO.items = (doc.items || []).map(function(it){ return it; });
+    Object.keys(pgMap).forEach(function(k){ delete pgMap[k]; });
+    PINGGUO.items.forEach(function(it){ var s = normSym(it.code); if (s) pgMap[s] = it; });
+    var syms = PINGGUO.items.map(function(it){ return normSym(it.code); }).filter(function(s){ return s && validSym(s); });
+    candSyms.length = 0; syms.forEach(function(s){ candSyms.push(s); });
+    candSet.clear(); syms.forEach(function(s){ candSet.add(s); });
+    if (selected && !candSet.has(selected) && !watch.includes(selected)) selected = null;
+    renderSide();
+    if (typeof refreshQuotes === 'function') refreshQuotes(true);
+    var fbm = document.getElementById('fbMain');
+    if (fbm && snap.mode) fbm.textContent = '回看 ' + String(doc.ts || '').slice(-5) + ' · ' + (candSyms.length) + ' 只（历史快照）';
+  }
+
+  var _fetch = window.fetch ? window.fetch.bind(window) : null;
+  if (_fetch) {
+    window.fetch = function(input, init){
+      try {
+        var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+        if (snap.mode && snap.doc && url.indexOf('/stock/candidates.json') >= 0) {
+          return Promise.resolve(new Response(JSON.stringify(snap.doc),
+            { status: 200, headers: { 'Content-Type': 'application/json',
+                                      'X-Stock-Source': 'snap', 'X-Stock-Age-Min': '0' } }));
+        }
+      } catch(e) {}
+      return _fetch(input, init);
+    };
+  }
+
+  /* ---------------- 今日时间轴 ---------------- */
+  var SLOTS = ['0928','0958','1028','1058','1128','1328','1358','1428','1458'];
+  function paintTimeline(){
+    var tl = document.getElementById('enhTimeline');
+    if (!tl) return;
+    tl.innerHTML = '';
+    histSlots.forEach(function(h){
+      var b = document.createElement('button');
+      b.textContent = h.hhmm.slice(0,2) + ':' + h.hhmm.slice(2);
+      b.className = (h.has ? 'has' : '') + (snap.mode && snap.hhmm === h.hhmm ? ' cur' : '');
+      b.disabled = !h.has;
+      b.title = h.has ? ('回看 ' + h.doc.count + ' 只候选') : '该时点没有归档';
+      b.addEventListener('click', function(){
+        snap.mode = true; snap.doc = h.doc; snap.hhmm = h.hhmm;
+        applyDoc(h.doc);
+        var sb = document.getElementById(SNAP_ATTR);
+        sb.style.display = 'flex';
+        document.getElementById('enhSnapTxt').textContent =
+          '回看中：' + h.hhmm.slice(0,2) + ':' + h.hhmm.slice(2) + ' 快照 · ' + (h.doc.count || 0) + ' 只（行情仍为实时）';
+        paintTimeline();
+      });
+      tl.appendChild(b);
+    });
+    if (!histSlots.length) tl.innerHTML = '<span style="font-size:11px;color:#9ca3af">今日暂无归档</span>';
+  }
+
+  function loadHistory(){
+    var date = shDate();
+    var results = [];
+    SLOTS.forEach(function(hhmm){
+      results.push(
+        _fetch('/stock/data?key=history/' + date + '/' + hhmm + '.json', { cache: 'no-store' })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){ return d && d.items ? { hhmm: hhmm, has: true, doc: d } : { hhmm: hhmm, has: false }; })
+          .catch(function(){ return { hhmm: hhmm, has: false }; })
+      );
+    });
+    return Promise.all(results).then(function(list){
+      histSlots = list;
+      paintTimeline();
+    });
+  }
+
+  /* ---------------- 市场情绪温度计 ---------------- */
+  function paintSenti(){
+    var box = document.getElementById('enhSentiment');
+    if (!box) return;
+    if (!senti || !senti.ok) { box.innerHTML = '<span class="chip">情绪数据暂不可用</span>'; return; }
+    var chips = [];
+    function chip(txt, cls, title){ chips.push('<span class="chip ' + (cls||'') + '" title="' + (title||'') + '">' + txt + '</span>'); }
+    var zt = senti.zt || 0, zb = senti.zb || 0, dt = senti.dt || 0;
+    chip('涨停 ' + zt, zt >= 60 ? '' : zt >= 30 ? 'warn' : 'bad', '当日涨停家数');
+    chip('连板最高 ' + (senti.maxStreak || 0) + ' 板', (senti.maxStreak || 0) >= 3 ? '' : 'warn', '最高连板高度');
+    if (senti.sealRate != null) chip('封板率 ' + senti.sealRate + '%', senti.sealRate >= 70 ? '' : senti.sealRate >= 50 ? 'warn' : 'bad', '涨停/(涨停+炸板)');
+    chip('炸板 ' + zb, zb <= 20 ? '' : 'warn', '当日炸板家数');
+    chip('跌停 ' + dt, dt <= 10 ? '' : 'bad', '当日跌停家数');
+    if (senti.inds && senti.inds.length) {
+      var top = senti.inds.slice(0, 3).map(function(x){ return x.name + x.zt; }).join(' / ');
+      chip('板块热度 ' + top, '', '涨停最集中的板块（名称+家数）');
+    }
+    if (senti.ts) chip(senti.ts, '', '情绪快照时间');
+    box.innerHTML = chips.join('');
+  }
+  function loadSenti(){
+    return _fetch('/stock/sentiment', { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ senti = d; paintSenti(); decorate(); })
+      .catch(function(){ paintSenti(); });
+  }
+
+  /* ---------------- 启动与刷新 ---------------- */
+  function boot2(){
+    ensureDom();
+    paintSeg();
+    decorate();
+    paintTimeline();
+    loadHistory();
+    loadSenti();
+    setInterval(function(){
+      if (document.hidden) return;
+      var d = new Date(Date.now() + 8*3600*1000);
+      var wd = d.getUTCDay(), hhmm = d.toISOString().slice(11,16).replace(':','');
+      var trading = wd >= 1 && wd <= 5 && ((hhmm >= 925 && hhmm <= 1135) || (hhmm >= 1255 && hhmm <= 1505));
+      loadSenti();
+      if (trading) loadHistory();
+    }, 90000);
+  }
+  setTimeout(boot2, 300);
+})();
 
 boot();
 })();

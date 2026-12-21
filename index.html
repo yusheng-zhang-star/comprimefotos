@@ -245,6 +245,13 @@
   .witem .wpx{font-weight:600}
   .witem .wname{flex:0 0 auto;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .witem .wpct{margin-left:auto;font-size:12.5px}
+  /* 窄窗口（侧栏 < 245px）自动缩一号字，保证仍是一只两行 */
+  #candList.tight .witem .qchip,#candList.tight .witem .mchip,#candList.tight .witem .schip,#candList.tight .witem .fchip{font-size:8.5px;padding:0 2px;line-height:13px;margin-left:1px}
+  #candList.tight .witem .newtag,#candList.tight .witem .nchip{font-size:8.5px;padding:0 2px}
+  #candList.tight .witem .pill{font-size:9px;padding:0 3px}
+  #candList.tight .witem .wcode{font-size:9.5px}
+  #candList.tight .witem .wpx{font-size:11px}
+  #candList.tight .witem .wname{font-size:12.5px}
   .schip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#f8fafc;white-space:nowrap;margin-left:3px;color:#6b7280}
   .schip.s-hot{background:#fff1f2;border-color:#fecdd3;color:#b91c1c;font-weight:600}
   .schip.s-mid{background:#fefce8;border-color:#fde68a;color:#a16207}
@@ -2282,6 +2289,7 @@ function boot(){
     if (PAINTING) return;
     PAINTING = true;
     try {
+    if (cl.clientWidth && cl.clientWidth < 245) cl.classList.add('tight'); else cl.classList.remove('tight');
     SEC = sectorMap();
     Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), function(el){
       var sym = el.dataset.sym, pg = pgMap[sym] || {}, l2 = el.querySelector('.wl2');

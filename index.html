@@ -2241,17 +2241,12 @@ function boot(){
       if (sm) {
         var sc = document.createElement('span');
         sc.className = 'schip ' + sCls(sm.score);
-        sc.textContent = '战' + sm.score.toFixed(1);
+        sc.textContent = '战' + sm.score.toFixed(1) + '·' + (sm.rank[pg.code] || 0) + '/' + sm.n;
         sc.title = '板块战力 ' + sm.score.toFixed(1) + '/10（' + (pg.ind || '—') + '）\n'
           + '今日该板块突破 ' + sm.n + ' 只 · 平均涨幅 ' + (sm.avg == null ? '--' : (sm.avg > 0 ? '+' : '') + sm.avg.toFixed(2) + '%')
           + ' · 涨停 ' + sm.lu + ' 只\n只用本批候选自证，不依赖外部板块行情';
+        sc.title = sc.title + '\n板块内涨幅位次：第 ' + (sm.rank[pg.code] || '?') + ' / ' + sm.n + '（1=领涨，越靠后越跟风）';
         l2.appendChild(sc);
-        var rk = document.createElement('span');
-        rk.className = 'rchip';
-        rk.textContent = (sm.rank[pg.code] || 0) + '/' + sm.n;
-        rk.title = '板块内涨幅位次：第 ' + (sm.rank[pg.code] || '?') + ' / ' + sm.n
-          + '（1=领涨，越靠后越接近跟风）';
-        l2.appendChild(rk);
       }
       if (pg.qscore != null) {
         var q = document.createElement('span');

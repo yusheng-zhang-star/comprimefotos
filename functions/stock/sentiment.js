@@ -25,16 +25,23 @@ function shanghaiDate(d) {
   return t.toISOString().slice(0, 10).replace(/-/g, '');
 }
 
+function withTimeout(promise, ms) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  return promise(ac.signal).finally(() => clearTimeout(t));
+}
+
 async function pool(kind, date) {
   const path = kind === 'zt' ? 'getTopicZTPool'
     : kind === 'zb' ? 'getTopicZBPool'
     : 'getTopicDTPool';
   const url = `https://push2ex.eastmoney.com/${path}?ut=${UT}&dpt=wz.ztzt`
     + `&Pageindex=0&pagesize=800&sort=fbt%3Aasc&date=${date}`;
-  const r = await fetch(url, {
+  const r = await withTimeout(signal => fetch(url, {
+    signal,
     headers: { 'User-Agent': UA, Referer: 'https://quote.eastmoney.com/ztb/', Accept: '*/*' },
     cf: { cacheTtl: 0, cacheEverything: false },
-  });
+  }), 8000);
   if (!r.ok) throw new Error(`${kind} http ${r.status}`);
   const j = await r.json();
   const data = (j && j.data) || {};

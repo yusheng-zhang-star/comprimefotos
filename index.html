@@ -2095,30 +2095,24 @@ function boot(){
 /* ---- 信号质量分 + 资金证据（列表徽标 / 排序列 / 详情条） ---- */
 (function(){
   var MONEY = {};
-  var lastMoney = 0;
-
   function codeOf(sym){ return String(sym || '').slice(2); }
   function gradeCls(g){ return g === '优' ? 'q-good' : (g === '良' ? 'q-mid' : 'q-low'); }
   function fmtWan(v){
     if (v == null) return '--';
-    var a = Math.abs(v), s = v >= 0 ? '+' : '-';
-    return s + (a >= 10000 ? (a / 10000).toFixed(2) + '亿' : Math.round(a).toLocaleString() + '万');
+    var a = Math.abs(v), sg = v >= 0 ? '+' : '-';
+    return sg + (a >= 10000 ? (a / 10000).toFixed(2) + '亿' : Math.round(a).toLocaleString() + '万');
   }
-
   function paintDetail(){
     var head = document.querySelector('.card-head');
     if (!head) return;
     var strip = document.getElementById('enhFund');
-    if (!strip) {
-      strip = document.createElement('div'); strip.id = 'enhFund';
-      head.appendChild(strip);
-    }
+    if (!strip) { strip = document.createElement('div'); strip.id = 'enhFund'; head.appendChild(strip); }
     var sym = (typeof selected !== 'undefined') ? selected : null;
     if (!sym) { strip.style.display = 'none'; return; }
     var pg = pgMap[sym] || {}, m = MONEY[codeOf(sym)], parts = [];
     if (pg.qscore != null) {
       parts.push('<span class="qchip ' + gradeCls(pg.qgrade) + '">质量 ' + pg.qscore + ' ' + (pg.qgrade || '') + '</span>');
-      if (pg.qvol  != null) parts.push('量能 ' + pg.qvol + '×');
+      if (pg.qvol  != null) parts.push('量能 ' + pg.qvol + '倍');
       if (pg.qbrk  != null) parts.push('穿越上沿 ' + pg.qbrk + '%');
       if (pg.retr  != null) parts.push('回撤 ' + pg.retr + '%');
       if (pg.qwick != null) parts.push('上影 ' + pg.qwick + '%');
@@ -2135,7 +2129,6 @@ function boot(){
       : '';
     strip.style.display = parts.length ? '' : 'none';
   }
-
   function paintList(){
     var cl = document.getElementById('candList');
     if (!cl) return;
@@ -2148,15 +2141,11 @@ function boot(){
         var q = document.createElement('span');
         q.className = 'qchip ' + gradeCls(pg.qgrade);
         q.textContent = '质' + pg.qscore;
-        q.title = '信号质量分 ' + pg.qscore + '（' + (pg.qgrade || '') + '）
-'
-          + '量能 ' + (pg.qvol != null ? pg.qvol + ' 倍（当日量/20日均量）' : '--') + '
-'
-          + '穿越平台上沿 ' + (pg.qbrk != null ? pg.qbrk + '%' : '--') + '
-'
+        q.title = '信号质量分 ' + pg.qscore + '（' + (pg.qgrade || '') + '）\n'
+          + '量能 ' + (pg.qvol != null ? pg.qvol + ' 倍（当日量/20日均量）' : '--') + '\n'
+          + '穿越平台上沿 ' + (pg.qbrk != null ? pg.qbrk + '%' : '--') + '\n'
           + '回撤 ' + (pg.retr != null ? pg.retr + '%' : '--') + ' · 上影线占振幅 '
-          + (pg.qwick != null ? pg.qwick + '%' : '--') + '
-只做排序参考，不改选股口径';
+          + (pg.qwick != null ? pg.qwick + '%' : '--') + '\n只做排序参考，不改选股口径';
         l2.appendChild(q);
       }
       var m = MONEY[codeOf(sym)];
@@ -2165,16 +2154,13 @@ function boot(){
         t.className = 'mchip ' + (m.net >= 0 ? 'm-in' : 'm-out');
         t.textContent = '资' + fmtWan(m.net);
         t.title = '主力净流入 ' + fmtWan(m.net)
-          + '（占成交额 ' + (m.ratio != null ? m.ratio + '%' : '--') + '）
-'
-          + '超大单 ' + fmtWan(m.xl) + ' · 大单 ' + fmtWan(m.lg) + '
-东财公开资金流快照，仅提示';
+          + '（占成交额 ' + (m.ratio != null ? m.ratio + '%' : '--') + '）\n'
+          + '超大单 ' + fmtWan(m.xl) + ' · 大单 ' + fmtWan(m.lg) + '\n东财公开资金流快照，仅提示';
         l2.appendChild(t);
       }
     });
     paintDetail();
   }
-
   function loadMoney(){
     var codes = (PINGGUO.items || []).map(function(it){ return String(it.code); }).join(',');
     if (!codes) return;
@@ -2189,18 +2175,10 @@ function boot(){
       })
       .catch(function(){});
   }
-
   function start(){
-    paintList();
-    loadMoney();
-    setInterval(function(){
-      if (document.hidden) return;
-      paintList();
-    }, 12000);
-    setInterval(function(){
-      if (document.hidden) return;
-      loadMoney();
-    }, 110000);
+    paintList(); loadMoney();
+    setInterval(function(){ if (!document.hidden) paintList(); }, 12000);
+    setInterval(function(){ if (!document.hidden) loadMoney(); }, 110000);
     document.addEventListener('click', function(e){
       if (e.target.closest && e.target.closest('#candList .witem, #wlist .witem')) setTimeout(paintList, 400);
     }, true);

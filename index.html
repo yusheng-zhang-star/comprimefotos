@@ -240,6 +240,9 @@
   .mchip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#fff;white-space:nowrap;margin-left:3px;font-variant-numeric:tabular-nums}
   .mchip.m-in{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   .mchip.m-out{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+  .witem .qchip,.witem .mchip,.witem .schip,.witem .fchip{font-size:9.5px;padding:0 3px;line-height:14px;margin-left:2px}
+  .witem .wl1{align-items:center}
+  .witem .wpx{font-weight:600}
   .schip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#f8fafc;white-space:nowrap;margin-left:3px;color:#6b7280}
   .schip.s-hot{background:#fff1f2;border-color:#fecdd3;color:#b91c1c;font-weight:600}
   .schip.s-mid{background:#fefce8;border-color:#fde68a;color:#a16207}
@@ -2154,6 +2157,21 @@ function boot(){
       .catch(function(){});
   }
 
+  // B 版紧凑排版：一个「新」、去掉「板块×N」、价格前置、首现与次数合成一枚放第一行
+  function compactRow(el){
+    var l1 = el.querySelector('.wl1'), l2 = el.querySelector('.wl2');
+    if (!l1 || !l2) return;
+    Array.prototype.forEach.call(l2.querySelectorAll('.reso, .fbbadge, .rchip, .newtag'), function(e){ e.remove(); });
+    var fr = l2.querySelector('.fchip');
+    if (fr) l1.insertBefore(fr, l1.querySelector('.wpct'));
+    var pg = pgMap[el.dataset.sym];
+    if (pg && pg.isNew && !l1.querySelector('.newtag')) {
+      var t = document.createElement('span');
+      t.className = 'newtag'; t.textContent = '新'; t.title = '本时点新进';
+      l1.insertBefore(t, l1.querySelector('.wpct'));
+    }
+  }
+
   function paintPrice(el, sym){
     var q = (typeof qCache === 'object' && qCache) ? qCache[sym] : null;
     if (!q || !(q.price > 0)) return;
@@ -2255,13 +2273,18 @@ function boot(){
     strip.style.display = parts.length ? '' : 'none';
   }
   var SEC = {};
+  var PAINTING = false;
   function paintList(){
     var cl = document.getElementById('candList');
     if (!cl) return;
+    if (PAINTING) return;
+    PAINTING = true;
+    try {
     SEC = sectorMap();
     Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), function(el){
       var sym = el.dataset.sym, pg = pgMap[sym] || {}, l2 = el.querySelector('.wl2');
       if (!l2) return;
+      compactRow(el);
       paintPrice(el, sym);
       ['.schip', '.rchip', '.fchip', '.qchip', '.mchip'].forEach(function(c){
         Array.prototype.forEach.call(l2.querySelectorAll(c), function(e){ e.parentNode.removeChild(e); });
@@ -2307,21 +2330,16 @@ function boot(){
       var fr = FRESH[pg.code];
       if (fr) {
         var f1 = document.createElement('span');
-        f1.className = 'fchip';
-        f1.textContent = '首' + fr.first;
-        f1.title = '今日首次出现在 ' + fr.first + ' 的扫描里';
-        l2.appendChild(f1);
-        if (fr.cnt > 1) {
-          var f2 = document.createElement('span');
-          f2.className = 'fchip f-multi';
-          f2.textContent = fr.cnt + '次';
-          f2.title = '今日 ' + fr.cnt + ' 个时点都出现（12:52 起，最近 ' + fr.last + '）'
-            + '\n多次入选多是同一波没走完，不必重复精选';
-          l2.appendChild(f2);
-        }
+        f1.className = 'fchip' + (fr.cnt > 1 ? ' f-multi' : '');
+        f1.textContent = fr.first + (fr.cnt > 1 ? '·' + fr.cnt : '');
+        f1.title = '今日首次出现在 ' + fr.first + ' 的扫描里'
+          + (fr.cnt > 1 ? '\n今日共 ' + fr.cnt + ' 个时点都出现（最近 ' + fr.last + '），多是同一波没走完，不必重复精选' : '');
+        var l1 = el.querySelector('.wl1');
+        if (l1) l1.insertBefore(f1, l1.querySelector('.wpct')); else l2.appendChild(f1);
       }
     });
     paintDetail();
+    } finally { PAINTING = false; }
   }
   function loadFresh(){
     var d = (PINGGUO && PINGGUO.date) || '';
@@ -2378,6 +2396,21 @@ function boot(){
       if (e.target.closest && e.target.closest('#candList .witem, #wlist .witem')) setTimeout(paintList, 400);
     }, true);
   }
+  setTimeout(function(){
+    var cl = document.getElementById('candList');
+    if (!cl) return;
+    var t = null;
+    new MutationObserver(function(){
+      if (PAINTING) return;
+      clearTimeout(t);
+      t = setTimeout(function(){
+        var rows = cl.querySelectorAll('.witem').length;
+        var chips = cl.querySelectorAll('.qchip').length;
+        if (rows && chips < rows) paintList();
+        else Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), compactRow);
+      }, 350);
+    }).observe(cl, { childList: true, subtree: true });
+  }, 4000);
   setTimeout(start, 1200);
   setTimeout(paintList, 4000);
   setTimeout(paintList, 9000);

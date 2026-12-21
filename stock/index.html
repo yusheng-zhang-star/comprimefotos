@@ -231,6 +231,18 @@
 
   .mineTgl{font:inherit;font-size:10px;font-weight:400;padding:0 6px;height:20px;line-height:18px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#6b7280;cursor:pointer}
   .mineTgl:hover{background:#f9fafb}
+
+  /* ---- 信号质量分 / 资金证据 ---- */
+  .qchip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#f8fafc;color:#6b7280;white-space:nowrap;margin-left:3px}
+  .qchip.q-good{background:#ecfdf5;border-color:#a7f3d0;color:#047857;font-weight:600}
+  .qchip.q-mid{background:#fffbeb;border-color:#fde68a;color:#b45309}
+  .qchip.q-low{background:#f8fafc;border-color:#e5e7eb;color:#9ca3af}
+  .mchip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#fff;white-space:nowrap;margin-left:3px;font-variant-numeric:tabular-nums}
+  .mchip.m-in{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+  .mchip.m-out{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+  .m-in{color:#b91c1c}
+  .m-out{color:#15803d}
+  #enhFund{flex:1 1 100%;font-size:11.5px;color:#4b5563;padding:3px 0 0;line-height:1.7;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1522,7 +1534,12 @@ function boot(){
     PINGGUO.items = doc.items.map(function(it){
       return {code: String(it.code), name: it.name, level: it.level, ind: it.ind,
               price: it.price, edge: it.edge, top: it.top, retr: it.retr,
-              lvl: it.lvl, isNew: !!it.isNew};
+              lvl: it.lvl, isNew: !!it.isNew,
+              qscore: it.qscore == null ? null : it.qscore,
+              qgrade: it.qgrade || null,
+              qvol: it.qvol == null ? null : it.qvol,
+              qbrk: it.qbrk == null ? null : it.qbrk,
+              qwick: it.qwick == null ? null : it.qwick};
     });
     // 同步派生的三份索引
     Object.keys(pgMap).forEach(function(k){ delete pgMap[k]; });
@@ -1772,6 +1789,8 @@ function boot(){
       + '<option value="pct">涨幅↓</option>'
       + '<option value="room">距上沿空间↓</option>'
       + '<option value="retr">回撤↓</option>'
+      + '<option value="qual">质量分↓</option>'
+      + '<option value="money">资金↓</option>'
       + '<option value="code">代码</option></select></label>'
       + '<label><input type="checkbox" id="enhNew"> 只看新进</label></div>'
       + '<div class="row"><div class="seg"><button id="enhAll" class="on">全部</button><button id="enhMine">精选<em id="enhPickN">0</em></button></div>'
@@ -1872,6 +1891,14 @@ function boot(){
         else if (key === 'room') { va = pa.price && pa.top ? (pa.top - pa.price) / pa.price : null;
                                    vb = pb.price && pb.top ? (pb.top - pb.price) / pb.price : null; }
         else if (key === 'retr') { va = pa.retr; vb = pb.retr; }
+        else if (key === 'qual') { va = pa.qscore == null ? -1 : pa.qscore;
+                                   vb = pb.qscore == null ? -1 : pb.qscore; }
+        else if (key === 'money') {
+          var mm = window.__money || {};
+          var ma = mm[String(a.dataset.sym).slice(2)], mb = mm[String(b.dataset.sym).slice(2)];
+          va = (ma && ma.net != null) ? ma.net : -1e12;
+          vb = (mb && mb.net != null) ? mb.net : -1e12;
+        }
         else                     { return String(a.dataset.sym).localeCompare(String(b.dataset.sym)); }
         if (va == null && vb == null) return 0;
         if (va == null) return 1;
@@ -2062,6 +2089,125 @@ function boot(){
     }, 2000);
   }
   setTimeout(init, 500); setTimeout(init, 2600);
+})();
+
+
+/* ---- 信号质量分 + 资金证据（列表徽标 / 排序列 / 详情条） ---- */
+(function(){
+  var MONEY = {};
+  var lastMoney = 0;
+
+  function codeOf(sym){ return String(sym || '').slice(2); }
+  function gradeCls(g){ return g === '优' ? 'q-good' : (g === '良' ? 'q-mid' : 'q-low'); }
+  function fmtWan(v){
+    if (v == null) return '--';
+    var a = Math.abs(v), s = v >= 0 ? '+' : '-';
+    return s + (a >= 10000 ? (a / 10000).toFixed(2) + '亿' : Math.round(a).toLocaleString() + '万');
+  }
+
+  function paintDetail(){
+    var head = document.querySelector('.card-head');
+    if (!head) return;
+    var strip = document.getElementById('enhFund');
+    if (!strip) {
+      strip = document.createElement('div'); strip.id = 'enhFund';
+      head.appendChild(strip);
+    }
+    var sym = (typeof selected !== 'undefined') ? selected : null;
+    if (!sym) { strip.style.display = 'none'; return; }
+    var pg = pgMap[sym] || {}, m = MONEY[codeOf(sym)], parts = [];
+    if (pg.qscore != null) {
+      parts.push('<span class="qchip ' + gradeCls(pg.qgrade) + '">质量 ' + pg.qscore + ' ' + (pg.qgrade || '') + '</span>');
+      if (pg.qvol  != null) parts.push('量能 ' + pg.qvol + '×');
+      if (pg.qbrk  != null) parts.push('穿越上沿 ' + pg.qbrk + '%');
+      if (pg.retr  != null) parts.push('回撤 ' + pg.retr + '%');
+      if (pg.qwick != null) parts.push('上影 ' + pg.qwick + '%');
+    }
+    if (m && m.net != null) {
+      parts.push('<b class="' + (m.net >= 0 ? 'm-in' : 'm-out') + '">主力 ' + fmtWan(m.net) + '</b>'
+                 + (m.ratio != null ? '（占成交额 ' + m.ratio + '%）' : ''));
+      if (m.xl != null) parts.push('超大单 ' + fmtWan(m.xl));
+      if (m.lg != null) parts.push('大单 ' + fmtWan(m.lg));
+    }
+    strip.innerHTML = parts.length
+      ? parts.join(' <span style="color:#d1d5db">｜</span> ')
+        + ' <span style="color:#9ca3af;font-size:10.5px">质量分只做排序参考、资金为东财公开快照，均不改选股口径</span>'
+      : '';
+    strip.style.display = parts.length ? '' : 'none';
+  }
+
+  function paintList(){
+    var cl = document.getElementById('candList');
+    if (!cl) return;
+    Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), function(el){
+      var sym = el.dataset.sym, pg = pgMap[sym] || {}, l2 = el.querySelector('.wl2');
+      if (!l2) return;
+      var oq = l2.querySelector('.qchip'); if (oq) oq.parentNode.removeChild(oq);
+      var om = l2.querySelector('.mchip'); if (om) om.parentNode.removeChild(om);
+      if (pg.qscore != null) {
+        var q = document.createElement('span');
+        q.className = 'qchip ' + gradeCls(pg.qgrade);
+        q.textContent = '质' + pg.qscore;
+        q.title = '信号质量分 ' + pg.qscore + '（' + (pg.qgrade || '') + '）
+'
+          + '量能 ' + (pg.qvol != null ? pg.qvol + ' 倍（当日量/20日均量）' : '--') + '
+'
+          + '穿越平台上沿 ' + (pg.qbrk != null ? pg.qbrk + '%' : '--') + '
+'
+          + '回撤 ' + (pg.retr != null ? pg.retr + '%' : '--') + ' · 上影线占振幅 '
+          + (pg.qwick != null ? pg.qwick + '%' : '--') + '
+只做排序参考，不改选股口径';
+        l2.appendChild(q);
+      }
+      var m = MONEY[codeOf(sym)];
+      if (m && m.net != null) {
+        var t = document.createElement('span');
+        t.className = 'mchip ' + (m.net >= 0 ? 'm-in' : 'm-out');
+        t.textContent = '资' + fmtWan(m.net);
+        t.title = '主力净流入 ' + fmtWan(m.net)
+          + '（占成交额 ' + (m.ratio != null ? m.ratio + '%' : '--') + '）
+'
+          + '超大单 ' + fmtWan(m.xl) + ' · 大单 ' + fmtWan(m.lg) + '
+东财公开资金流快照，仅提示';
+        l2.appendChild(t);
+      }
+    });
+    paintDetail();
+  }
+
+  function loadMoney(){
+    var codes = (PINGGUO.items || []).map(function(it){ return String(it.code); }).join(',');
+    if (!codes) return;
+    fetch('/stock/money?codes=' + encodeURIComponent(codes), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || !d.ok || !d.items) return;
+        MONEY = d.items; window.__money = MONEY;
+        paintList();
+        var sel = document.getElementById('enhSort');
+        if (sel && sel.value === 'money') sel.dispatchEvent(new Event('change'));
+      })
+      .catch(function(){});
+  }
+
+  function start(){
+    paintList();
+    loadMoney();
+    setInterval(function(){
+      if (document.hidden) return;
+      paintList();
+    }, 12000);
+    setInterval(function(){
+      if (document.hidden) return;
+      loadMoney();
+    }, 110000);
+    document.addEventListener('click', function(e){
+      if (e.target.closest && e.target.closest('#candList .witem, #wlist .witem')) setTimeout(paintList, 400);
+    }, true);
+  }
+  setTimeout(start, 1200);
+  setTimeout(paintList, 4000);
+  setTimeout(paintList, 9000);
 })();
 
 boot();

@@ -1953,12 +1953,16 @@ function boot(){
     if (!senti || !senti.ok) { box.innerHTML = '<span class="chip">情绪数据暂不可用</span>'; return; }
     var chips = [];
     function chip(txt, cls, title){ chips.push('<span class="chip ' + (cls||'') + '" title="' + (title||'') + '">' + txt + '</span>'); }
-    var zt = senti.zt || 0, zb = senti.zb || 0, dt = senti.dt || 0;
-    chip('涨停 ' + zt, zt >= 60 ? '' : zt >= 30 ? 'warn' : 'bad', '当日涨停家数');
+    var zt = senti.zt, zb = senti.zb, dt = senti.dt;
+    function nz(v){ return v == null ? '—' : v; }
+    chip('涨停 ' + nz(zt), zt == null ? 'warn' : zt >= 60 ? '' : zt >= 30 ? 'warn' : 'bad', '当日涨停家数');
     chip('连板最高 ' + (senti.maxStreak || 0) + ' 板', (senti.maxStreak || 0) >= 3 ? '' : 'warn', '最高连板高度');
     if (senti.sealRate != null) chip('封板率 ' + senti.sealRate + '%', senti.sealRate >= 70 ? '' : senti.sealRate >= 50 ? 'warn' : 'bad', '涨停/(涨停+炸板)');
-    chip('炸板 ' + zb, zb <= 20 ? '' : 'warn', '当日炸板家数');
-    chip('跌停 ' + dt, dt <= 10 ? '' : 'bad', '当日跌停家数');
+    chip('炸板 ' + nz(zb), zb == null ? 'warn' : zb <= 20 ? '' : 'warn', '当日炸板家数');
+    chip('跌停 ' + nz(dt), dt == null ? 'warn' : dt <= 10 ? '' : 'bad', '当日跌停家数');
+    if (senti.partial && senti.missing && senti.missing.length) {
+      chips.push('<span class="chip warn" title="上游部分接口暂时不可用">部分指标缺失：' + senti.missing.join('/') + '</span>');
+    }
     if (senti.inds && senti.inds.length) {
       var top = senti.inds.slice(0, 3).map(function(x){ return x.name + x.zt; }).join(' / ');
       chip('板块热度 ' + top, '', '涨停最集中的板块（名称+家数）');

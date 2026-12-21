@@ -71,11 +71,14 @@ export async function onRequest(context) {
   }
 
   let out;
-  try {
-    const [zt, zb, dt] = await Promise.all([pool('zt', date), pool('zb', date), pool('dt', date)]);
-    const streak = {};
-    let maxStreak = 0;
-    const indMap = {};
+  // 三个池并行抓，任一失败只让对应指标变成 null，不让整个接口挂掉
+  const settled = await Promise.allSettled([pool('zt', date), pool('zb', date), pool('dt', date)]);
+  function val(i){ const r = settled[i]; return r.status === 'fulfilled' ? r.value : null; }
+  const zt = val(0), zb = val(1), dt = val(2);
+  const streak = {};
+  let maxStreak = 0;
+  const indMap = {};
+  if (zt) {
     for (const it of zt.list) {
       const n = Number(it.lbc || 1) || 1;
       streak[n] = (streak[n] || 0) + 1;
@@ -83,31 +86,35 @@ export async function onRequest(context) {
       const ind = String(it.hybk || '').trim();
       if (ind) indMap[ind] = (indMap[ind] || 0) + 1;
     }
-    const inds = Object.keys(indMap)
-      .map(k => ({ name: k, zt: indMap[k] }))
-      .sort((a, b) => b.zt - a.zt)
-      .slice(0, 12);
-    const denom = zt.total + zb.total;
-    out = {
-      ok: true,
-      ts: `${String(now.getUTCHours() + 8).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`,
-      date,
-      zt: zt.total,
-      zb: zb.total,
-      dt: dt.total,
-      sealRate: denom ? Math.round((zt.total / denom) * 1000) / 10 : null,
-      maxStreak,
-      streak,
-      inds,
-      src: 'eastmoney',
-    };
-  } catch (e) {
-    out = { ok: false, ts: '', date, error: String(e && e.message || e), src: 'eastmoney' };
   }
+  const inds = Object.keys(indMap)
+    .map(k => ({ name: k, zt: indMap[k] }))
+    .sort((a, b) => b.zt - a.zt)
+    .slice(0, 12);
+  const denom = (zt ? zt.total : 0) + (zb ? zb.total : 0);
+  const missing = [];
+  if (!zt) missing.push('涨停池');
+  if (!zb) missing.push('炸板池');
+  if (!dt) missing.push('跌停池');
+  out = {
+    ok: !!zt || !!zb || !!dt,
+    partial: missing.length > 0,
+    missing,
+    ts: `${String((now.getUTCHours() + 8) % 24).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`,
+    date,
+    zt: zt ? zt.total : null,
+    zb: zb ? zb.total : null,
+    dt: dt ? dt.total : null,
+    sealRate: (zt && zb && denom) ? Math.round((zt.total / denom) * 1000) / 10 : null,
+    maxStreak,
+    streak,
+    inds,
+    src: 'eastmoney',
+  };
 
   const body = JSON.stringify(out);
   const resp = new Response(body, {
-    status: out.ok ? 200 : 503,
+    status: out.ok ? 200 : 502,
     headers: { ...BASE, 'Cache-Control': BASE['Cache-Control'] },
   });
   if (cache && out.ok) {

@@ -1182,6 +1182,9 @@ function updateDetailHeader(){
   if (!q) {
     $('#dName').textContent = pg ? pg.name : selected.slice(2);
     $('#dCode').textContent = selected.slice(2);
+    $('#dPx').textContent = '--'; $('#dPx').className = 'px flat';
+    $('#dChg').textContent = '行情加载中…'; $('#dChg').className = 'chg flat';
+    $('#dMeta').textContent = '';
     return;
   }
   $('#dName').textContent = q.name || (pg ? pg.name : selected.slice(2));
@@ -2224,7 +2227,15 @@ function boot(){
   }
   function start(){
     paintList(); loadTick(); loadMoney();
-    setInterval(function(){ if (!document.hidden) paintList(); }, 12000);
+    setInterval(function(){
+      if (document.hidden) return;
+      paintList();
+      var blank = document.querySelectorAll('#candList .witem .wpx');
+      var miss = 0; for (var i = 0; i < blank.length; i++) if (blank[i].textContent === '--') miss++;
+      if (miss > 0 && typeof refreshQuotes === 'function' && Date.now() - (window.__lastQR2 || 0) > 10000) {
+        window.__lastQR2 = Date.now(); try { refreshQuotes(true); } catch (e) {}
+      }
+    }, 12000);
     setInterval(function(){ if (!document.hidden) loadMoney(); }, 110000);
     document.addEventListener('click', function(e){
       if (e.target.closest && e.target.closest('#candList .witem, #wlist .witem')) setTimeout(paintList, 400);

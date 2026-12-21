@@ -331,12 +331,18 @@ html[data-theme] .fchip,
 html[data-theme] .quarea{filter:saturate(.86) brightness(var(--tchip))}
 html[data-theme] .brand,html[data-theme] .brand b,html[data-theme] .hd-name{color:var(--tfg)!important}
 html[data-theme] .brand small,html[data-theme] .hd-meta,html[data-theme] .tk-head{color:var(--tsub)!important}
-html[data-theme="D"] .qchip,
-html[data-theme="D"] .chip,
-html[data-theme="D"] .tag,
-html[data-theme="D"] .lvl,
-html[data-theme="D"] .newtag,
-html[data-theme="D"] .fchip{background-color:var(--tsoft)!important;border-color:var(--tbord)!important}
+/* D 暗夜：只提亮"字色"，徽标保留自带浅底（原本深绿/深棕/深紫压深底只有 1.8~2.4 对比度） */
+html[data-theme="D"] .up{color:#ff8f87!important}
+html[data-theme="D"] .down{color:#63dd92!important}
+html[data-theme="D"] .flat{color:#a9b6ae!important}
+html[data-theme="D"] #candList .wpx{color:#cdd8d0!important}
+html[data-theme="D"] #candList .wpx.up{color:#ff8f87!important}
+html[data-theme="D"] #candList .wpx.down{color:#63dd92!important}
+html[data-theme="D"] #side .hint,
+html[data-theme="D"] #side .cand-h,
+html[data-theme="D"] #side .cnt,
+html[data-theme="D"] #side .note,
+html[data-theme="D"] #side small{color:#a9b6ae!important}
 </style>
 
 </head>

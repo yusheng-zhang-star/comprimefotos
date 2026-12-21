@@ -2328,6 +2328,7 @@ function boot(){
         l2.appendChild(t);
       }
       var fr = FRESH[pg.code];
+      Array.prototype.forEach.call(el.querySelectorAll('.fchip'), function(e){ e.remove(); });
       if (fr) {
         var f1 = document.createElement('span');
         f1.className = 'fchip' + (fr.cnt > 1 ? ' f-multi' : '');

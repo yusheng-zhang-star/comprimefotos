@@ -2110,6 +2110,10 @@ function boot(){
     var sym = (typeof selected !== 'undefined') ? selected : null;
     if (!sym) { strip.style.display = 'none'; return; }
     var pg = pgMap[sym] || {}, m = MONEY[codeOf(sym)], parts = [];
+    if (!m || m.net == null) {
+      var fl = (typeof flowMap !== 'undefined' && flowMap) ? flowMap[codeOf(sym)] : null;
+      if (fl && fl.bigNet != null) m = { net: fl.bigNet, ratio: null, from: 'tick' };
+    }
     if (pg.qscore != null) {
       parts.push('<span class="qchip ' + gradeCls(pg.qgrade) + '">质量 ' + pg.qscore + ' ' + (pg.qgrade || '') + '</span>');
       if (pg.qvol  != null) parts.push('量能 ' + pg.qvol + '倍');
@@ -2118,7 +2122,8 @@ function boot(){
       if (pg.qwick != null) parts.push('上影 ' + pg.qwick + '%');
     }
     if (m && m.net != null) {
-      parts.push('<b class="' + (m.net >= 0 ? 'm-in' : 'm-out') + '">主力 ' + fmtWan(m.net) + '</b>'
+      parts.push('<b class="' + (m.net >= 0 ? 'm-in' : 'm-out') + '">'
+                 + (m.from === 'tick' ? '逐笔大单 ' : '主力 ') + fmtWan(m.net) + '</b>'
                  + (m.ratio != null ? '（占成交额 ' + m.ratio + '%）' : ''));
       if (m.xl != null) parts.push('超大单 ' + fmtWan(m.xl));
       if (m.lg != null) parts.push('大单 ' + fmtWan(m.lg));
@@ -2149,13 +2154,19 @@ function boot(){
         l2.appendChild(q);
       }
       var m = MONEY[codeOf(sym)];
+      if (!m || m.net == null) {                       // 东财资金流不可用时，退回自家逐笔大单净额
+        var fl = (typeof flowMap !== 'undefined' && flowMap) ? flowMap[codeOf(sym)] : null;
+        if (fl && fl.bigNet != null) m = { net: fl.bigNet, ratio: null, from: 'tick' };
+      }
       if (m && m.net != null) {
         var t = document.createElement('span');
         t.className = 'mchip ' + (m.net >= 0 ? 'm-in' : 'm-out');
         t.textContent = '资' + fmtWan(m.net);
-        t.title = '主力净流入 ' + fmtWan(m.net)
-          + '（占成交额 ' + (m.ratio != null ? m.ratio + '%' : '--') + '）\n'
-          + '超大单 ' + fmtWan(m.xl) + ' · 大单 ' + fmtWan(m.lg) + '\n东财公开资金流快照，仅提示';
+        t.title = (m.from === 'tick' ? '逐笔大单净额 ' : '主力净流入 ') + fmtWan(m.net)
+          + (m.ratio != null ? '（占成交额 ' + m.ratio + '%）' : '')
+          + (m.from === 'tick' ? '\n口径：本次扫描的逐笔成交，主动买 - 主动卖的大单净额（自家数据）'
+                               : '\n超大单 ' + fmtWan(m.xl) + ' · 大单 ' + fmtWan(m.lg) + '\n东财公开资金流快照')
+          + '\n仅提示，不参与选股口径';
         l2.appendChild(t);
       }
     });

@@ -94,6 +94,23 @@ async function handle(context) {
   const codes = (url.searchParams.get('codes') || '')
     .split(',').map(s => s.trim()).filter(s => /^\d{6}$/.test(s)).slice(0, 120);
 
+  if (url.searchParams.get('probe') === '1') {   // 临时探针：直接看上游给什么
+    const t0 = Date.now();
+    try {
+      const ac = new AbortController();
+      const tm = setTimeout(() => ac.abort(), 5000);
+      const r = await fetch('https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&ut=' + UT
+        + '&fields=f12,f62&secids=0.002230', {
+        signal: ac.signal, headers: { 'User-Agent': UA, Referer: 'https://quote.eastmoney.com/' },
+      });
+      clearTimeout(tm);
+      const txt = await r.text();
+      return json({ ok: true, probe: { status: r.status, ms: Date.now() - t0, snippet: txt.slice(0, 200) } });
+    } catch (e) {
+      return json({ ok: false, probe: { ms: Date.now() - t0, err: String(e && e.message || e) } });
+    }
+  }
+
   if (!codes.length) return json({ ok: true, ts: Date.now(), items: {}, missing: [], note: 'no codes' });
 
   // 45 秒缓存：同一批代码在窗口内复用（面板每轮刷新都会打一次）

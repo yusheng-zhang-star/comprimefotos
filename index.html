@@ -267,6 +267,78 @@
   .m-out{color:#15803d}
   #enhFund{flex:1 1 100%;font-size:11.5px;color:#4b5563;padding:3px 0 0;line-height:1.7;font-variant-numeric:tabular-nums}
 </style>
+
+<style id="eyeThemeCss">
+/* 护眼配色（2026-12-21）：原色 → A 豆沙绿 → B 米黄纸 → C 青灰 → D 暗夜 */
+html[data-theme="A"]{--tbg:#cfe8d5;--tsurf:#e8f4ec;--tbord:#b6d5c0;--tfg:#23342a;--tsub:#4d6b58;--tsoft:#dff0e4;--tchip:1.05}
+html[data-theme="B"]{--tbg:#efe7d6;--tsurf:#faf4e6;--tbord:#ded2ba;--tfg:#332d22;--tsub:#6b6151;--tsoft:#f5ecda;--tchip:1.05}
+html[data-theme="C"]{--tbg:#e3e8e7;--tsurf:#f3f6f5;--tbord:#c9d3d0;--tfg:#252d2b;--tsub:#5c6a66;--tsoft:#eaf0ee;--tchip:1.05}
+html[data-theme="D"]{--tbg:#1b1f1d;--tsurf:#242927;--tbord:#3a423e;--tfg:#cdd6ce;--tsub:#8d9a92;--tsoft:#2b322e;--tchip:.9}
+html[data-theme] body{background:var(--tbg)!important;color:var(--tfg)!important}
+html[data-theme] header,
+html[data-theme] #side,
+html[data-theme] .card,
+html[data-theme] .ipanel,
+html[data-theme] .empty,
+html[data-theme] .tk-head,
+html[data-theme] .pgbar,
+html[data-theme] .bar,
+html[data-theme] .hd,
+html[data-theme] .detail,
+html[data-theme] #detail,
+html[data-theme] #book,
+html[data-theme] #ticks,
+html[data-theme] #ticksRow{background:var(--tsurf)!important;border-color:var(--tbord)!important;color:var(--tfg)!important}
+html[data-theme] #side .cand-h,
+html[data-theme] #enhSnapBar,
+html[data-theme] #enhTimeline button,
+html[data-theme] .cand,
+html[data-theme] .wl,
+html[data-theme] .wl1,
+html[data-theme] .wl2,
+html[data-theme] .mineTgl,
+html[data-theme] .row,
+html[data-theme] tr,
+html[data-theme] td,
+html[data-theme] th{background:var(--tsoft)!important;border-color:var(--tbord)!important;color:var(--tfg)!important}
+html[data-theme] button,
+html[data-theme] select,
+html[data-theme] input,
+html[data-theme] textarea,
+html[data-theme] #enhToolbar button,
+html[data-theme] #enhToolbar select,
+html[data-theme] #enhToolbar input,
+html[data-theme] #candTools button,
+html[data-theme] #candTools select{background:var(--tsurf)!important;border-color:var(--tbord)!important;color:var(--tfg)!important}
+html[data-theme] .sub,
+html[data-theme] small,
+html[data-theme] .meta,
+html[data-theme] .hint,
+html[data-theme] #refreshInfo,
+html[data-theme] #mktState,
+html[data-theme] #tipText,
+html[data-theme] #footNote,
+html[data-theme] .foot{color:var(--tsub)!important}
+html[data-theme] .ipbar,
+html[data-theme] .ipbar button,
+html[data-theme] .kbtns{background:var(--tsurf)!important;border-color:var(--tbord)!important;color:var(--tfg)!important}
+html[data-theme] .qchip,
+html[data-theme] .chip,
+html[data-theme] .tag,
+html[data-theme] .lvl,
+html[data-theme] .newtag,
+html[data-theme] .fchip,
+html[data-theme] .quarea{filter:saturate(.86) brightness(var(--tchip))}
+html[data-theme] .brand,html[data-theme] .brand b,html[data-theme] .hd-name{color:var(--tfg)!important}
+html[data-theme] .brand small,html[data-theme] .hd-meta,html[data-theme] .tk-head{color:var(--tsub)!important}
+html[data-theme="D"] .qchip,
+html[data-theme="D"] .chip,
+html[data-theme="D"] .tag,
+html[data-theme="D"] .lvl,
+html[data-theme="D"] .newtag,
+html[data-theme="D"] .fchip{background-color:var(--tsoft)!important;border-color:var(--tbord)!important}
+</style>
+
 </head>
 <body>
 <header>
@@ -281,6 +353,7 @@
     <span id="mktState">--</span>
     <span class="dot" id="liveDot"></span>
     <span id="refreshInfo"></span>
+    <button id="eyeBtn" title="护眼配色：原色 → A 豆沙绿 → B 米黄纸 → C 青灰 → D 暗夜">护眼·绿</button>
     <button id="refreshBtn">手动刷新</button>
   </div>
 </header>
@@ -2440,5 +2513,29 @@ function boot(){
 boot();
 })();
 </script>
-<script data-cf-analytics="v1">(function(){try{if(navigator.doNotTrack==="1")return;var ev="view";var p=location.pathname.replace(/[?#].*$/,"")||"/";var r=document.referrer;var send=function(){var b=new Blob([JSON.stringify({p:p,r:r,e:ev})],{type:"application/json"});if(navigator.sendBeacon){navigator.sendBeacon("/api/track",b);}else{fetch("/api/track",{method:"POST",body:b,keepalive:true,mode:"cors"}).catch(function(){});}};send();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var href=a.getAttribute("href")||"";if(/^https?:\/\//i.test(href)&&href.indexOf("comprimefotos.com")<0){ev="outbound";send();ev="view";}},true);}catch(e){}})();</script></body>
+<script data-cf-analytics="v1">(function(){try{if(navigator.doNotTrack==="1")return;var ev="view";var p=location.pathname.replace(/[?#].*$/,"")||"/";var r=document.referrer;var send=function(){var b=new Blob([JSON.stringify({p:p,r:r,e:ev})],{type:"application/json"});if(navigator.sendBeacon){navigator.sendBeacon("/api/track",b);}else{fetch("/api/track",{method:"POST",body:b,keepalive:true,mode:"cors"}).catch(function(){});}};send();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var href=a.getAttribute("href")||"";if(/^https?:\/\//i.test(href)&&href.indexOf("comprimefotos.com")<0){ev="outbound";send();ev="view";}},true);}catch(e){}})();</script>
+<script id="eyeThemeJs">
+(function(){
+  var KEY="apple13_theme_v1", ORDER=["off","A","B","C","D"];
+  var NAME={off:"护眼",A:"护眼·绿",B:"护眼·纸",C:"护眼·灰",D:"护眼·夜"};
+  function apply(t){
+    if(t && t!=="off"){document.documentElement.setAttribute("data-theme",t);}
+    else{document.documentElement.removeAttribute("data-theme");}
+    var b=document.getElementById("eyeBtn");
+    if(b){b.textContent=NAME[t]||NAME.off;}
+  }
+  function get(){ try{var v=localStorage.getItem(KEY); return ORDER.indexOf(v)>=0?v:"A";}catch(e){return "A";} }
+  apply(get());
+  document.addEventListener("DOMContentLoaded",function(){
+    apply(get());
+    var b=document.getElementById("eyeBtn");
+    if(b){ b.addEventListener("click",function(){
+      var cur=get(), next=ORDER[(ORDER.indexOf(cur)+1)%ORDER.length];
+      try{localStorage.setItem(KEY,next);}catch(e){}
+      apply(next);
+    }); }
+  });
+})();
+</script>
+</body>
 </html>

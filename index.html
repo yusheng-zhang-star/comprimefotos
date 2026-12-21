@@ -228,6 +228,9 @@
     #side .side-foot{flex:none}
     main{position:sticky;top:64px}
   }
+
+  .mineTgl{font:inherit;font-size:10px;font-weight:400;padding:0 6px;height:20px;line-height:18px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#6b7280;cursor:pointer}
+  .mineTgl:hover{background:#f9fafb}
 </style>
 </head>
 <body>
@@ -2032,6 +2035,33 @@ function boot(){
     }, 90000);
   }
   setTimeout(boot2, 300);
+})();
+
+
+/* ---- 我的自选可折叠：候选多时先收起，给候选列表腾出高度 ---- */
+(function(){
+  function init(){
+    var wl=document.querySelector('#wlist'), h3=document.querySelector('#side h3');
+    if(!wl || !h3 || h3.querySelector('.mineTgl')) return;
+    var foot=wl.nextElementSibling;
+    if(!(foot && foot.classList && foot.classList.contains('side-foot'))) foot=null;
+    var btn=document.createElement('button');
+    btn.className='mineTgl'; btn.type='button'; btn.textContent='展开'; btn.title='展开我的自选';
+    h3.appendChild(btn);
+    var collapsed=false;
+    function apply(c){
+      collapsed=c;
+      wl.style.display = c ? 'none' : '';
+      if (foot) foot.style.display = c ? 'none' : '';
+      btn.textContent = c ? '展开' : '收起';
+    }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); apply(!collapsed); });
+    setTimeout(function(){
+      var n=document.querySelectorAll('#candList .witem').length;
+      if(n>=10) apply(true);
+    }, 2000);
+  }
+  setTimeout(init, 500); setTimeout(init, 2600);
 })();
 
 boot();

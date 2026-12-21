@@ -525,8 +525,18 @@ function mktInfo(){
 let kvSeq = 0;
 
 // 实时快照：一批最多60只合并成1个请求；charset=gbk 正确解码中文名
-// 腾讯批量行情一次最多约 60 只，67 只候选要分批发，否则第二批整段缺失（价格列显示「—」）
+// 行情取法：优先走本站 /stock/quote 代理（服务端拉腾讯、30s 缓存），
+// 浏览器直连 qt.gtimg.cn 在 60+ 只时会被 405/限频打断，候选价格列就会显示「—」。
 function fetchQuoteMap(syms){
+  if (!syms.length) return Promise.resolve({});
+  const q = 'codes=' + encodeURIComponent(syms.join(','));
+  return fetch('/stock/quote?' + q + '&t=' + Date.now())
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => (j && j.ok && j.items && Object.keys(j.items).length ? j.items : fetchQuoteMapJsonp(syms)))
+    .catch(() => fetchQuoteMapJsonp(syms));
+}
+
+function fetchQuoteMapJsonp(syms){
   if (!syms.length) return Promise.resolve({});
   const chunks = [];
   for (let i = 0; i < syms.length; i += 50) chunks.push(syms.slice(i, i + 50));

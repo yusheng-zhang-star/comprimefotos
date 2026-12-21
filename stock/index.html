@@ -143,6 +143,25 @@
     .ticks{max-height:236px}
     .tk-row,.tk-head{grid-template-columns:1fr 60px 48px 66px}
   }
+
+.freshbar{margin:6px 8px 8px;padding:6px 8px;border-radius:8px;background:#f8fafc;
+  border:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280;cursor:pointer}
+.freshbar .fbdot{display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-right:5px;vertical-align:1px;background:#16a34a}
+.freshbar .fbwarn{color:#b45309}
+.freshbar .fbbad{color:#dc2626}
+.freshbar #fbFlow{display:block;margin-top:2px;font-size:11px;color:#9ca3af}
+.freshbar #fbFlow b{color:#b45309;font-weight:600}
+.fbbadge{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;white-space:nowrap;
+  font-size:10px;line-height:15px;background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.accdot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;
+  vertical-align:1px;background:#f59e0b;cursor:help}
+.accdot.strong{background:#dc2626;box-shadow:0 0 0 1px #fecaca}
+.pgacc{margin-left:10px;font-size:11px;color:#b45309;white-space:nowrap}
+.pgacc.strong{color:#b91c1c;font-weight:600}
+.pgspark{vertical-align:-2px;margin-left:4px}
+.fbbadge.strong{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.fbspark{display:inline-block;margin-left:4px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -170,7 +189,11 @@
       <button id="delSel" disabled>删除选中</button>
       <span>点列表选中，右侧只显示这一只的 30分 / 日线 / 周线</span>
     </div>
-    <h3 class="cand-h">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
+        <h3 class="cand-h">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
+    <div id="freshBar" class="freshbar" title="点击立即刷新">
+      <span id="fbMain">数据加载中…</span>
+      <span id="fbFlow"></span>
+    </div>
     <div class="wlist" id="candList"></div>
     <div class="side-foot">
       <button id="importBtn">全部加入自选</button>
@@ -313,7 +336,7 @@ const LOAD_OPT = {text: '加载中', color: '#3b82f6', textColor: '#6b7280',
                   maskColor: 'rgba(255,255,255,0.65)', fontSize: 12, fontFamily: 'inherit'};
 
 /* ---- 苹顶突破 V1.3 选股结果（由扫描脚本产出后写回这里，重新构建即可） ---- */
-const PINGGUO = {
+let PINGGUO = {
   ts: '20261221-0801',
   label: '苹顶突破 V1.3 · 12-18 收盘信号',
   items: [
@@ -1374,6 +1397,214 @@ function boot(){
     rt = setTimeout(() => KINDS.forEach(k => { try { detail.ch[k].inst.resize(); } catch (e) {} }), 150);
   });
 }
+/* ================= 数据层：实时待选区 + 逐笔吸筹提示（cloud patch） ================= */
+(function(){
+  var CAND_URL = '/stock/candidates.json';
+  var DATA_URL = '/stock/data?key=';
+  var lastTs = PINGGUO && PINGGUO.ts || null;
+  var flowMap = {};          // code -> flow item
+  var lastFetch = 0;         // 上次成功拉取时刻
+  var lastErr = '';
+  var polling = null;
+
+  function fmtAge(min){
+    if (min == null || min < 0) return '--';
+    if (min === 0) return '刚刚';
+    return min + ' 分钟前';
+  }
+  function tradingNow(){
+    var d = new Date(); var h = d.getHours(), m = d.getMinutes();
+    var hhmm = h * 100 + m;
+    var wd = d.getDay();
+    if (wd === 0 || wd === 6) return false;
+    return (hhmm >= 925 && hhmm <= 1135) || (hhmm >= 1255 && hhmm <= 1505);
+  }
+
+  /* ---------- 新鲜度条 ---------- */
+  function paintFresh(){
+    var fb = document.getElementById('fbMain');
+    if (!fb) return;
+    var ts = (PINGGUO && PINGGUO.ts) || '';
+    var cnt = (PINGGUO && PINGGUO.items || []).length;
+    var age = null;
+    var digits = String(ts).replace(/[^0-9]/g, '');
+    var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(digits);
+    if (m) {                                  // 只到分钟：按最近时点算滞后
+      var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+      age = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+    }
+    var src = (PINGGUO && PINGGUO._src) || '未知';
+    var cls = lastErr ? 'fbwarn' : (age != null && age > 45 ? 'fbwarn' : '');
+    var dot = lastErr ? '#dc2626' : (age != null && age > 45 ? '#f59e0b' : '#16a34a');
+    fb.className = cls;
+    fb.innerHTML = '<span class="fbdot" style="background:' + dot + '"></span>' +
+      '数据 ' + (ts || '--') + ' · 滞后 ' + fmtAge(age) + ' · ' + cnt + ' 只 · 源 ' + src +
+      (lastErr ? ' · 拉取失败(' + lastErr + ')' : '');
+  }
+
+  /* ---------- 用 JSON 覆盖 PINGGUO（对象常量可改字段，故不需要重建页面） ---------- */
+  function applyDoc(doc){
+    if (!doc || !Array.isArray(doc.items)) return false;
+    PINGGUO.ts = String(doc.ts || '');
+    PINGGUO.label = doc.label || ('苹顶突破 V1.3 · ' + (doc.ts || ''));
+    PINGGUO.date = doc.date || '';
+    PINGGUO.scan = doc.scan || '';
+    PINGGUO._src = doc._src || 'json';
+    PINGGUO.items = doc.items.map(function(it){
+      return {code: String(it.code), name: it.name, level: it.level, ind: it.ind,
+              price: it.price, edge: it.edge, top: it.top, retr: it.retr,
+              lvl: it.lvl, isNew: !!it.isNew};
+    });
+    // 同步派生的三份索引
+    Object.keys(pgMap).forEach(function(k){ delete pgMap[k]; });
+    PINGGUO.items.forEach(function(it){ var s = normSym(it.code); if (s) pgMap[s] = it; });
+    var syms = PINGGUO.items.map(function(it){ return normSym(it.code); })
+                             .filter(function(s){ return s && validSym(s); });
+    candSyms.length = 0; syms.forEach(function(s){ candSyms.push(s); });
+    candSet.clear(); syms.forEach(function(s){ candSet.add(s); });
+    if (selected && !candSet.has(selected) && !watch.includes(selected)) { selected = null; }
+    return true;
+  }
+
+  /* ---------- 逐笔吸筹标记 + sparkline ---------- */
+  function sparkSvg(vals){
+    if (!vals || vals.length < 2) return '';
+    var w = 46, h = 13, n = vals.length;
+    var pts = vals.map(function(v, i){
+      return (i / (n - 1) * (w - 2) + 1).toFixed(1) + ',' + ((1 - v / 100) * (h - 2) + 1).toFixed(1);
+    }).join(' ');
+    return '<svg class="fbspark" width="' + w + '" height="' + h + '">' +
+           '<polyline points="' + pts + '" fill="none" stroke="#9ca3af" stroke-width="1"/></svg>';
+  }
+  function decorate(){
+    var cl = document.getElementById('candList');
+    if (!cl) return;
+    var strong = 0, mid = 0;
+    Array.prototype.forEach.call(cl.querySelectorAll('.witem[data-sym]'), function(el){
+      var sym = el.dataset.sym, code = sym.slice(2);
+      var l2 = el.querySelector('.wl2');
+      if (!l2) return;
+      var pg = pgMap[sym];
+      if (pg && pg.isNew && !l2.querySelector('.fbbadge.new')) {
+        var nb = document.createElement('span');
+        nb.className = 'fbbadge new'; nb.textContent = '新';
+        nb.style.background = '#dbeafe'; nb.style.color = '#1d4ed8'; nb.style.borderColor = '#bfdbfe';
+        l2.insertBefore(nb, l2.querySelector('.wpx'));
+      }
+      var f = flowMap[code];
+      if (!f) return;
+      var wc = l2.querySelector('.wcode');
+      if (f.score >= 3 && wc && !l2.querySelector('.accdot')) {
+        var dot = document.createElement('span');
+        dot.className = 'accdot' + (f.score >= 4 ? ' strong' : '');
+        dot.title = '疑似吸筹·' + (f.score >= 4 ? '强' : '中') + '（逐笔打分 ' + f.score + '/5，命中 ' +
+                    (f.tags || []).join('') + '）\n当日大单净额 ' +
+                    (f.bigNet != null ? f.bigNet + ' 万' : '--') + '；涨幅 ' +
+                    (f.chgPct != null ? f.chgPct + '%' : '--') +
+                    '\nA连续净流 B价滞涨 C跌不放大 D集中度 E站上均价\n仅提示，不参与选股口径';
+        l2.insertBefore(dot, wc);
+      }
+      if (f.score >= 3) {
+        if (f.score >= 4) strong++; else mid++;
+      }
+    });
+    try { decoratePg(); } catch (e) {}
+    var fl = document.getElementById('fbFlow');
+    if (fl) {
+      fl.innerHTML = flowMap && Object.keys(flowMap).length
+        ? '逐笔观察：疑似吸筹 <b>强 ' + strong + '</b> / <b>中 ' + mid + '</b>（仅提示，不改选股口径）'
+        : '逐笔观察：暂无数据';
+    }
+  }
+
+  /* 详情条：抽到哪只就把它的逐笔观察一起显示 */
+  function decoratePg(){
+    var bar = document.getElementById('pgBar');
+    if (!bar) return;
+    var old = bar.querySelector('.pgacc'); if (old) old.remove();
+    var oldSp = bar.querySelector('.pgspark'); if (oldSp) oldSp.remove();
+    if (!selected) return;
+    var f = flowMap[selected.slice(2)];
+    if (!f || f.score < 3) return;
+    var sp = document.createElement('span');
+    sp.className = 'pgacc' + (f.score >= 4 ? ' strong' : '');
+    sp.innerHTML = '逐笔：疑似吸筹·' + (f.score >= 4 ? '强' : '中') + '（' + f.score + '/5 命中' +
+                   ((f.tags || []).join('') || '--') + '）大单净额 ' +
+                   (f.bigNet != null ? f.bigNet + ' 万' : '--') +
+                   '<svg class="pgspark" width="74" height="18" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+                   sparkSvgInline(f.spark, 100, 100, '#f59e0b') + '</svg>';
+    bar.appendChild(sp);
+  }
+  function sparkSvgInline(vals, w, h, color){
+    if (!vals || vals.length < 2) return '';
+    var n = vals.length;
+    var pts = vals.map(function(v, i){
+      return (i / (n - 1) * 100).toFixed(1) + ',' + ((1 - v / 100) * 100).toFixed(1);
+    }).join(' ');
+    return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.5"/>';
+  }
+  var _renderPgBar = renderPgBar;
+  renderPgBar = function(){ _renderPgBar(); try { decoratePg(); } catch (e) {} };
+  var _renderSide = renderSide;
+  renderSide = function(){ _renderSide(); try { decorate(); } catch (e) {} };
+
+  /* ---------- 拉取 ---------- */
+  function getJSON(url){
+    return fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(),
+                 {cache: 'no-store'})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status);
+        var h = r.headers;
+        return r.json().then(function(j){
+          j._src = h.get('X-Stock-Source') || 'file';
+          return j;
+        }); });
+  }
+
+  function refreshCand(){
+    return getJSON(CAND_URL).then(function(doc){
+      lastErr = '';
+      lastFetch = Date.now();
+      var changed = String(doc.ts) !== String(lastTs);
+      if (applyDoc(doc)) {
+        lastTs = doc.ts;
+        if (changed) { try { renderSide(); } catch (e) {} }
+        paintFresh();
+      }
+      return doc;
+    }).catch(function(e){
+      lastErr = String(e.message || e).slice(0, 40);
+      paintFresh();
+    });
+  }
+
+  function refreshFlow(){
+    var d = (PINGGUO && PINGGUO.date) || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { paintFresh(); return Promise.resolve(); }
+    return getJSON(DATA_URL + encodeURIComponent('flow/' + d + '.json')).then(function(j){
+      flowMap = (j && j.codes) || {};
+      try { decorate(); } catch (e) {}
+    }).catch(function(){ /* 还没生成就安静失败 */ });
+  }
+
+  function refreshAll(){
+    refreshCand().then(function(){
+      refreshFlow().then(function(){ paintFresh(); });
+    });
+  }
+
+  // 点击新鲜度条 = 立即刷新
+  var fb = document.getElementById('freshBar');
+  if (fb) fb.addEventListener('click', refreshAll);
+
+  refreshAll();
+  paintFresh();
+  // 交易时段每 60 秒对齐一次；非交易时段页面重开时再拉
+  polling = setInterval(function(){
+    if (document.hidden) return;
+    if (tradingNow() || Date.now() - lastFetch < 120000) refreshAll();
+  }, 60000);
+})();
+
 
 boot();
 })();

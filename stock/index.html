@@ -243,6 +243,8 @@
   .witem .qchip,.witem .mchip,.witem .schip,.witem .fchip{font-size:9.5px;padding:0 3px;line-height:14px;margin-left:2px}
   .witem .wl1{align-items:center}
   .witem .wpx{font-weight:600}
+  .witem .wname{flex:0 0 auto;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .witem .wpct{margin-left:auto;font-size:12.5px}
   .schip{font-size:10px;padding:0 4px;border-radius:5px;border:1px solid #e5e7eb;background:#f8fafc;white-space:nowrap;margin-left:3px;color:#6b7280}
   .schip.s-hot{background:#fff1f2;border-color:#fecdd3;color:#b91c1c;font-weight:600}
   .schip.s-mid{background:#fefce8;border-color:#fde68a;color:#a16207}
@@ -2164,12 +2166,6 @@ function boot(){
     Array.prototype.forEach.call(l2.querySelectorAll('.reso, .fbbadge, .rchip, .newtag'), function(e){ e.remove(); });
     var fr = l2.querySelector('.fchip');
     if (fr) l1.insertBefore(fr, l1.querySelector('.wpct'));
-    var pg = pgMap[el.dataset.sym];
-    if (pg && pg.isNew && !l1.querySelector('.newtag')) {
-      var t = document.createElement('span');
-      t.className = 'newtag'; t.textContent = '新'; t.title = '本时点新进';
-      l1.insertBefore(t, l1.querySelector('.wpct'));
-    }
   }
 
   function paintPrice(el, sym){
@@ -2328,15 +2324,20 @@ function boot(){
         l2.appendChild(t);
       }
       var fr = FRESH[pg.code];
-      Array.prototype.forEach.call(el.querySelectorAll('.fchip'), function(e){ e.remove(); });
-      if (fr) {
+      Array.prototype.forEach.call(el.querySelectorAll('.fchip, .newtag'), function(e){ e.remove(); });
+      var latest = (PINGGUO && PINGGUO.ts) ? String(PINGGUO.ts).slice(-5) : '';
+      var l1 = el.querySelector('.wl1');
+      if (l1) {
         var f1 = document.createElement('span');
-        f1.className = 'fchip' + (fr.cnt > 1 ? ' f-multi' : '');
-        f1.textContent = fr.first + (fr.cnt > 1 ? '·' + fr.cnt : '');
-        f1.title = '今日首次出现在 ' + fr.first + ' 的扫描里'
-          + (fr.cnt > 1 ? '\n今日共 ' + fr.cnt + ' 个时点都出现（最近 ' + fr.last + '），多是同一波没走完，不必重复精选' : '');
-        var l1 = el.querySelector('.wl1');
-        if (l1) l1.insertBefore(f1, l1.querySelector('.wpct')); else l2.appendChild(f1);
+        var fresh = fr && fr.first === latest;          // 首次出现就是本时点 → 就是「新进」
+        f1.className = fresh ? 'newtag' : ('fchip' + (fr && fr.cnt > 1 ? ' f-multi' : ''));
+        f1.textContent = fresh ? '新' : (fr ? fr.first + (fr.cnt > 1 ? '·' + fr.cnt : '') : '');
+        f1.title = fresh
+          ? '本时点（' + latest + '）首次入选'
+          : (fr ? '今日首次出现在 ' + fr.first + ' 的扫描里'
+              + (fr.cnt > 1 ? '\n今日共 ' + fr.cnt + ' 个时点都出现（最近 ' + fr.last + '），多是同一波没走完，不必重复精选' : '')
+            : '');
+        if (f1.textContent) l1.insertBefore(f1, l1.querySelector('.wpct'));
       }
     });
     paintDetail();

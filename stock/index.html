@@ -1416,11 +1416,13 @@ function updateStatus(force){
 
 function tick(){
   const info = mktInfo();
-  const on = info.trading && !document.hidden;
+  const on = info.trading;
   const now = Date.now();
   updateStatus(false);
+  if (document.hidden) return;
+  // 收盘后也要保持价格可见：非交易时段按 60s 慢刷一次（走本站代理，30s 边缘缓存，开销极小）
+  if (now >= dueQuote) { dueQuote = now + (on ? quoteDelay() : 60000); refreshQuotes(); }
   if (!on) return;
-  if (now >= dueQuote) { dueQuote = now + quoteDelay(); refreshQuotes(); }
   // 只刷新当前选中的这一只（页面也只画这一只）
   if (now >= dueMin) { dueMin = now + MIN_REFRESH; if (selected) loadMinute(selected, true); }
   if (now >= dueTick) { dueTick = now + TICK_REFRESH; if (selected && !tickInFlight) loadTicks(selected); }

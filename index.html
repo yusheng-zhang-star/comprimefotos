@@ -2145,6 +2145,7 @@ function boot(){
       (by[k] = by[k] || []).push(it);
     });
     var out = {};
+    var maxN = 1, maxAvg = 0.01, maxLu = 1;      // 用于把各板块拉到同一量尺上比
     Object.keys(by).forEach(function(k){
       var list = by[k], n = list.length, sum = 0, c = 0, lu = 0, pcts = {};
       list.forEach(function(it){
@@ -2155,14 +2156,25 @@ function boot(){
         if (p != null) { sum += p; c++; if (p >= (/^3/.test(it.code) ? 19.5 : 9.7)) lu++; }
       });
       var avg = c ? sum / c : null;
-      var score = Math.min(4, n * 0.9) + Math.min(3, Math.max(0, avg == null ? 0 : avg)) + Math.min(3, lu * 1.2);
+      var score = 0;                            // 先占位，遍历完再按全市场最大板块归一
       var order = list.slice().sort(function(a, b){
         var pa = pcts[a.code], pb = pcts[b.code];
         if (pa == null) pa = -999; if (pb == null) pb = -999;
         return pb - pa;
       });
       var rank = {}; order.forEach(function(it, i){ rank[it.code] = i + 1; });
-      out[k] = { n: n, avg: avg, lu: lu, score: Math.min(10, score), rank: rank, quoted: c };
+      out[k] = { n: n, avg: avg, lu: lu, score: 0, rank: rank, quoted: c };
+      if (n > maxN) maxN = n;
+      if (avg != null && avg > maxAvg) maxAvg = avg;
+      if (lu > maxLu) maxLu = lu;
+    });
+    // 战力 = 广度 4 + 平均涨幅 3 + 涨停 3，三项都按当日最强板块归一，最高 10 分
+    Object.keys(out).forEach(function(k){
+      var o = out[k];
+      o.score = Math.min(10,
+        4 * (o.n / maxN)
+        + 3 * Math.max(0, o.avg == null ? 0 : o.avg) / maxAvg
+        + 3 * (o.lu / maxLu));
     });
     return out;
   }

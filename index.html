@@ -755,6 +755,7 @@ let activeStrategy = (() => {
   const saved = lsGet(STRATEGY_KEY);
   return STRATEGY_ORDER.includes(saved) ? saved : 'pingding';
 })();
+let fundListFilter = 'all';
 const strategyStore = {
   xpg30: {doc: null, map: Object.create(null), syms: [], set: new Set(),
           loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
@@ -812,8 +813,14 @@ function dismissedCount(name){
 
 function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
 function isFundStrategy(name){ return name === 'fundbuy'; }
+function displayedCandidateSyms(name){
+  const syms = visibleCandidateSyms(name);
+  if (!isFundStrategy(name)) return syms;
+  const st = xpgState(name);
+  return syms.filter(sym => fundMatchesFilter(st.map[sym]));
+}
 function activeSyms(){
-  return visibleCandidateSyms(activeStrategy);
+  return displayedCandidateSyms(activeStrategy);
 }
 function activeSet(){
   return new Set(activeSyms());
@@ -3007,7 +3014,7 @@ function xpgState(name){
   return strategyStore[key];
 }
 function xpgLeft(name){
-  return visibleCandidateSyms(name).filter(s => !watch.includes(s)).length;
+  return displayedCandidateSyms(name).filter(s => !watch.includes(s)).length;
 }
 function syncStrategyChrome(){
   const isX = isXpgStrategy(activeStrategy);
@@ -3026,7 +3033,7 @@ function syncStrategyChrome(){
   const pdLeft = pdVisible.filter(s => !watch.includes(s)).length;
   const activeX = isX ? activeStrategy : 'xpg30';
   const xLeft = xpgLeft(activeX);
-  const xTotal = visibleCandidateSyms(activeX).length;
+  const xTotal = displayedCandidateSyms(activeX).length;
   const hiddenNow = dismissedCount(activeStrategy);
   const restoreBtn = $('#restoreDismissed');
   if (restoreBtn) {
@@ -3079,7 +3086,6 @@ function syncStrategyChrome(){
           ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
           : empty.dataset.pingdingText)));
 }
-let fundListFilter = 'all';
 function fundVerdictClass(v){
   return v === '真流入' ? 'in' : (v === '分歧' ? 'div' : (v === '真流出' ? 'out' : 'err'));
 }
@@ -3469,7 +3475,10 @@ $('#xpgFreshBar').addEventListener('click', () => loadXpgCandidates(true));
 $('#refreshBtn').addEventListener('click', () => loadXpgCandidates(true));
 $('#fundFilter').addEventListener('change', ev => {
   fundListFilter = ev.target.value;
-  if (activeStrategy === 'fundbuy') renderXpgList();
+  if (activeStrategy === 'fundbuy') {
+    renderXpgList();
+    syncStrategyChrome();
+  }
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && isXpgStrategy(activeStrategy) && Date.now() - xpgState().lastLoad > 60000) {

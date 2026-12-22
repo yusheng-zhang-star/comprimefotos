@@ -422,6 +422,29 @@ html[data-theme="D"] #xpgList .wpx{color:#cdd8d0!important}
 html[data-theme="D"] #xpgList .wpx.up{color:#ff8f87!important}
 html[data-theme="D"] #xpgList .wpx.down{color:#63dd92!important}
 html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
+
+/* ---- 候选手动删除：只隐藏本机当天列表，不删除云端结果或自选股 ---- */
+#candList .candidate-row .hidebtn,
+#xpgList .candidate-row .hidebtn{position:absolute;right:2px;top:2px;z-index:5;width:24px;height:24px;padding:0;
+  border:0;border-radius:6px;background:transparent;color:#94a3b8;font-size:18px;line-height:22px;text-align:center}
+#candList .candidate-row .hidebtn:hover,
+#xpgList .candidate-row .hidebtn:hover{background:#fef2f2;color:#b91c1c}
+#candList .candidate-row.cand .addbtn,
+#xpgList .candidate-row.cand .addbtn{right:27px;top:3px;width:23px;height:22px;padding:0}
+#candList .candidate-row.cand .wmain,
+#xpgList .candidate-row.cand .wmain{padding-right:53px}
+#candList .candidate-row:not(.cand) .wmain,
+#xpgList .candidate-row:not(.cand) .wmain{padding-right:27px}
+#candList .candidate-row .wl1,
+#xpgList .candidate-row .wl1{padding-right:0}
+.pstar.inline{position:static;flex:none;width:14px;height:17px;margin-right:1px;font-size:13px;line-height:17px}
+#restoreDismissed{width:100%;color:#b45309;border-color:#fcd34d;background:#fffbeb}
+#restoreDismissed:hover{background:#fef3c7}
+#restoreDismissed[hidden]{display:none}
+@media (max-width:1100px){#restoreDismissed{width:auto;padding:0 14px}}
+html[data-theme="D"] #candList .candidate-row .hidebtn,
+html[data-theme="D"] #xpgList .candidate-row .hidebtn{color:#a9b6ae}
+html[data-theme="D"] #restoreDismissed{background:#3a3a2a!important;border-color:#57543a!important;color:#f0dfa6!important}
 </style>
 
 </head>
@@ -473,7 +496,8 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
     <div class="wlist xpg-only" id="xpgList" role="tabpanel"></div>
     <div class="side-foot">
       <button id="importBtn">全部加入自选</button>
-      <span id="candFootNote">点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进</span>
+      <button id="restoreDismissed" type="button" hidden title="恢复当前策略今天手动隐藏的候选">恢复已删</button>
+      <span id="candFootNote">点一只先看三图；「＋」加入自选，「×」隐藏不符合形态的候选（仅本机当天）</span>
     </div>
   </aside>
   <main>
@@ -684,16 +708,59 @@ const strategyStore = {
   xpg30plus: {doc: null, map: Object.create(null), syms: [], set: new Set(),
               loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
 };
-function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
-function activeSyms(){
-  if (activeStrategy === 'pingding') return candSyms;
-  const st = strategyStore[activeStrategy];
+
+/* 手动删除候选：按“自然日 + 策略 + 股票”保存在本机。
+   只影响当前浏览器的候选显示，不改云端 payload，也不删除我的自选。 */
+const DISMISS_KEY = 'wb_stock_panel_dismissed_v1';
+function createDismissedState(){
+  const sets = Object.create(null);
+  STRATEGY_ORDER.forEach(name => { sets[name] = new Set(); });
+  return {date: stockToday(), sets};
+}
+function loadDismissedState(){
+  const fresh = createDismissedState();
+  try {
+    const raw = lsGet(DISMISS_KEY);
+    if (!raw) return fresh;
+    const saved = JSON.parse(raw);
+    if (!saved || saved.date !== fresh.date || !saved.items) return fresh;
+    STRATEGY_ORDER.forEach(name => {
+      const arr = saved.items[name];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(sym => { if (validSym(sym)) fresh.sets[name].add(sym); });
+    });
+  } catch (e) {}
+  return fresh;
+}
+let dismissedState = loadDismissedState();
+function saveDismissedState(){
+  const items = {};
+  STRATEGY_ORDER.forEach(name => { items[name] = Array.from(dismissedState.sets[name] || []); });
+  lsSet(DISMISS_KEY, JSON.stringify({date: dismissedState.date, items}));
+}
+function rawCandidateSyms(name){
+  if (name === 'pingding') return candSyms;
+  const st = strategyStore[name];
   return st ? st.syms : [];
 }
+function isCandidateDismissed(name, sym){
+  return dismissedState.date === stockToday() &&
+    !!(dismissedState.sets[name] && dismissedState.sets[name].has(sym));
+}
+function visibleCandidateSyms(name){
+  return rawCandidateSyms(name).filter(sym => !isCandidateDismissed(name, sym));
+}
+function dismissedCount(name){
+  if (dismissedState.date !== stockToday() || !dismissedState.sets[name]) return 0;
+  return dismissedState.sets[name].size;
+}
+
+function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
+function activeSyms(){
+  return visibleCandidateSyms(activeStrategy);
+}
 function activeSet(){
-  if (activeStrategy === 'pingding') return candSet;
-  const st = strategyStore[activeStrategy];
-  return st ? st.set : new Set();
+  return new Set(activeSyms());
 }
 function activeItem(sym){
   if (activeStrategy === 'pingding') return pgMap[sym] || null;
@@ -1545,10 +1612,26 @@ function pillHtml(pg){
   return '<span class="pill ' + (a ? 'a' : 'b') + '">' + (a ? '破前高' : '破平台') + '</span>';
 }
 
-function buildItem(sym, inWatch){
+function candidateHideButton(sym, strategyName){
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hidebtn';
+  btn.textContent = '×';
+  btn.title = '从今日' + (strategyName === 'pingding' ? '苹顶候选' : '30分钟候选') + '中隐藏；不影响自选';
+  btn.setAttribute('aria-label', '删除候选 ' + sym.slice(2));
+  btn.addEventListener('click', ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    dismissCandidate(sym, strategyName);
+  });
+  return btn;
+}
+
+function buildItem(sym, inWatch, isCandidate){
   const pg = pgMap[sym];
   const it = document.createElement('div');
-  it.className = 'witem' + (inWatch ? '' : ' cand') + (sym === selected ? ' sel' : '');
+  it.className = 'witem' + (inWatch ? '' : ' cand') + (sym === selected ? ' sel' : '') +
+                 (isCandidate ? ' candidate-row' : '');
   it.dataset.sym = sym;
   const body =
     '<div class="wl1"><span class="wname">' + (pg ? pg.name : sym.slice(2)) + '</span>' +
@@ -1556,7 +1639,7 @@ function buildItem(sym, inWatch){
     '<div class="wl2"><span class="wcode">' + sym.slice(2) + '</span>' + pillHtml(pg) +
       '<span class="wpx flat">--</span></div>';
   if (inWatch) {
-    it.innerHTML = body;
+    it.innerHTML = isCandidate ? '<div class="wmain">' + body + '</div>' : body;
     it.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
   } else {
     it.innerHTML = '<div class="wmain">' + body + '</div><button class="addbtn" title="加入自选">＋</button>';
@@ -1564,6 +1647,7 @@ function buildItem(sym, inWatch){
     const btn = it.querySelector('.addbtn');
     btn.addEventListener('click', e => { e.stopPropagation(); addToWatch(sym); });
   }
+  if (isCandidate) it.appendChild(candidateHideButton(sym, 'pingding'));
   return it;
 }
 
@@ -1572,14 +1656,15 @@ function renderSide(){
   const list = $('#wlist');
   list.innerHTML = '';
   watch.forEach(sym => list.appendChild(buildItem(sym, true)));
-  // 2) 苹顶突破 V1.3 待选（全部列出，未加入的显示「＋」）
+  // 2) 苹顶突破 V1.3 待选（全部列出，未加入的显示「＋」；本机已删候选不显示）
   const cl = $('#candList');
   cl.innerHTML = '';
   let left = 0;
-  candSyms.forEach(sym => {
+  const pdSyms = visibleCandidateSyms('pingding');
+  pdSyms.forEach(sym => {
     const inWatch = watch.includes(sym);
     if (!inWatch) left++;
-    const it = buildItem(sym, inWatch);
+    const it = buildItem(sym, inWatch, true);
     if (inWatch) {                      // 已在自选：待选区里只作提示，不再显示「＋」
       const l2 = it.querySelector('.wl2'), ok = document.createElement('span');
       ok.className = 'pill c'; ok.textContent = '已在自选';
@@ -1587,7 +1672,11 @@ function renderSide(){
     }
     cl.appendChild(it);
   });
-  if (!candSyms.length) cl.innerHTML = '<div class="cand-none">暂无可选结果</div>';
+  if (!pdSyms.length) {
+    cl.innerHTML = candSyms.length
+      ? '<div class="cand-none">本批候选已隐藏<br><span style="font-size:10px">点下方“恢复已删”可找回</span></div>'
+      : '<div class="cand-none">暂无可选结果</div>';
+  }
 
   $('#count').textContent = watch.length + ' 只';
   $('#sideCount').textContent = watch.length + ' 只';
@@ -1595,8 +1684,8 @@ function renderSide(){
   $('#importBtn').textContent = '全部加入自选 (' + left + ')';
   $('#importBtn').disabled = !left;
   $('#delSel').disabled = !(selected && watch.includes(selected));
-  // 行情可能已在缓存里：重建 DOM 后立刻回填一次
-  watch.concat(candSyms, strategyStore.xpg30.syms, strategyStore.xpg30plus.syms).forEach(updateSideItem);
+  // 行情可能已在缓存里：重建 DOM 后立刻回填一次（已隐藏的候选不再重复请求）
+  watch.concat(pdSyms, visibleCandidateSyms('xpg30'), visibleCandidateSyms('xpg30plus')).forEach(updateSideItem);
   renderXpgList();
   syncStrategyChrome();
 }
@@ -1684,6 +1773,42 @@ function deleteSym(sym){
     if (next) selectSym(next, {scrollDetail: false});
   }
   hint('已移出 ' + sym.slice(2));
+}
+
+/* 删除候选只是本机展示层隐藏；已在“我的自选”中的股票继续保留。 */
+function dismissCandidate(sym, strategyName){
+  const name = STRATEGY_ORDER.includes(strategyName) ? strategyName : activeStrategy;
+  if (!rawCandidateSyms(name).includes(sym)) return;
+  dismissedState.sets[name].add(sym);
+  saveDismissedState();
+  const wasCandidateSelection = selected === sym && !watch.includes(sym);
+  if (wasCandidateSelection) {
+    selected = null;
+    detail.sym = null;
+  }
+  renderSide();
+  if (wasCandidateSelection) {
+    const next = visibleCandidateSyms(name)[0] || watch[0];
+    if (next) {
+      selectSym(next, {scrollDetail: false});
+    } else {
+      $('#detail').style.display = 'none';
+      $('#empty').style.display = 'block';
+      $('#delSel').disabled = true;
+      renderPgBar();
+    }
+  }
+  hint('已从今日列表删除；云端结果和我的自选不受影响');
+}
+
+function restoreDismissedCandidates(){
+  const name = activeStrategy;
+  const n = dismissedCount(name);
+  if (!n) return hint('当前策略没有已删除的候选');
+  dismissedState.sets[name].clear();
+  saveDismissedState();
+  renderSide();
+  hint('已恢复当前策略今天删除的 ' + n + ' 只候选');
 }
 
 /* ================= 当前策略：全部加入自选（可手动点） ================= */
@@ -1816,6 +1941,8 @@ function clearPingdingCandidatesForToday(){
 
 function resetPanelForNewDay(){
   panelSessionDay = stockToday();
+  dismissedState = createDismissedState();
+  saveDismissedState();
   awaitingTodaySelection = true;
   selected = null;
   detail.sym = null;
@@ -1869,6 +1996,7 @@ function boot(){
   $('#codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') addSym(e.target.value); });
   $('#delSel').addEventListener('click', () => { if (selected) deleteSym(selected); });
   $('#importBtn').addEventListener('click', importAllCandidates);
+  $('#restoreDismissed').addEventListener('click', restoreDismissedCandidates);
   $('#refreshBtn').addEventListener('click', refreshAll);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dueQuote = 0; dueMin = 0; dueTick = 0; tick(); } });
 
@@ -2266,12 +2394,14 @@ function boot(){
       var st = it.querySelector('.pstar');
       if (!st) {
         st = document.createElement('button');
-        st.className = 'pstar'; st.type = 'button'; st.title = '加入 / 移出精选';
+        st.className = 'pstar inline'; st.type = 'button'; st.title = '加入 / 移出精选';
         st.addEventListener('click', function(e){ togglePick(sym, e); });
-        it.appendChild(st);
+        var starHost = it.querySelector('.wl1');
+        if (starHost) starHost.insertBefore(st, starHost.firstChild);
+        else it.appendChild(st);
       }
       st.textContent = isPick(sym) ? '★' : '☆';
-      st.className = 'pstar' + (isPick(sym) ? ' on' : '');
+      st.className = 'pstar inline' + (isPick(sym) ? ' on' : '');
       // 共振徽标 + 新进徽标
       var pg = pgMap[sym] || {};
       var n = pg.ind ? (inds[pg.ind] || 0) : 0;
@@ -2336,7 +2466,9 @@ function boot(){
     var cc = document.getElementById('candCount');
     if (cc) cc.textContent = shown + ' 只' + (shown !== items.length ? '（共' + items.length + '）' : '');
     if (!items.length) {
-      cl.innerHTML = '<div class="cand-none">暂无可选结果</div>';
+      cl.innerHTML = candSyms.length
+        ? '<div class="cand-none">本批候选已隐藏<br><span style="font-size:10px">点下方“恢复已删”可找回</span></div>'
+        : '<div class="cand-none">暂无可选结果</div>';
     }
   }
 
@@ -2829,8 +2961,7 @@ function xpgState(name){
   return strategyStore[key];
 }
 function xpgLeft(name){
-  const st = xpgState(name);
-  return st.syms.filter(s => !watch.includes(s)).length;
+  return visibleCandidateSyms(name).filter(s => !watch.includes(s)).length;
 }
 function syncStrategyChrome(){
   const isX = isXpgStrategy(activeStrategy);
@@ -2843,15 +2974,24 @@ function syncStrategyChrome(){
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
     btn.tabIndex = on ? 0 : -1;
   });
-  const pdLeft = candSyms.filter(s => !watch.includes(s)).length;
+  const pdVisible = visibleCandidateSyms('pingding');
+  const pdLeft = pdVisible.filter(s => !watch.includes(s)).length;
   const activeX = isX ? activeStrategy : 'xpg30';
   const xLeft = xpgLeft(activeX);
-  const xTotal = xpgState(activeX).syms.length;
-  $('#pdTabCount').textContent = candSyms.length;
+  const xTotal = visibleCandidateSyms(activeX).length;
+  const hiddenNow = dismissedCount(activeStrategy);
+  const restoreBtn = $('#restoreDismissed');
+  if (restoreBtn) {
+    restoreBtn.hidden = hiddenNow === 0;
+    restoreBtn.textContent = '恢复已删 (' + hiddenNow + ')';
+    restoreBtn.title = '恢复当前策略（' +
+      (activeStrategy === 'pingding' ? '苹顶突破' : activeStrategy) + '）今天手动隐藏的候选';
+  }
+  $('#pdTabCount').textContent = pdVisible.length;
   XPG_STRATEGIES.forEach(name => {
     const st = xpgState(name);
     const countEl = document.getElementById(name === 'xpg30plus' ? 'xpgPlusTabCount' : 'xpgTabCount');
-    if (countEl) countEl.textContent = st.doc ? st.syms.length : '--';
+    if (countEl) countEl.textContent = st.doc ? visibleCandidateSyms(name).length : '--';
   });
   $('#xpgCount').textContent = xpgState(activeX).doc ? (xTotal + ' 只') : '--';
   $('#xpgCount').title = '未加入自选 ' + xLeft + ' 只';
@@ -2860,23 +3000,28 @@ function syncStrategyChrome(){
     ? '收盘前1分钟 · 当前+前根双bar · 分档涨幅影线 · RSI6/EMA28 · 250根平台'
     : '收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头';
   $('#xpgFreshBar').title = isPlus ? '点击刷新30分钟共振' : '点击刷新30分钟放量大阳';
-  $('#pdTabCount').title = '命中 ' + candSyms.length + ' 只，未加入自选 ' + pdLeft + ' 只';
-  $('#xpgTabCount').title = '放量大阳：命中 ' + xpgState('xpg30').syms.length + ' 只';
-  $('#xpgPlusTabCount').title = '共振：命中 ' + xpgState('xpg30plus').syms.length + ' 只';
+  $('#pdTabCount').title = '当前显示 ' + pdVisible.length + ' 只，云端命中 ' + candSyms.length + ' 只，未加入自选 ' + pdLeft + ' 只' +
+    (dismissedCount('pingding') ? '；本机已隐藏 ' + dismissedCount('pingding') + ' 只' : '');
+  $('#xpgTabCount').title = '放量大阳：当前显示 ' + visibleCandidateSyms('xpg30').length + ' 只，云端命中 ' + xpgState('xpg30').syms.length + ' 只';
+  $('#xpgPlusTabCount').title = '共振：当前显示 ' + visibleCandidateSyms('xpg30plus').length + ' 只，云端命中 ' + xpgState('xpg30plus').syms.length + ' 只';
   const left = isX ? xLeft : pdLeft;
   $('#candCount').textContent = pdLeft + ' 只';
   $('#importBtn').textContent = '全部加入自选 (' + left + ')';
   $('#importBtn').disabled = !left;
   $('#candFootNote').textContent = isX
-    ? '点候选看30分钟/K线；点「＋」才加入自选。每根bar收盘前1分钟同时选当前与前一根，同票合并，未收盘信号可能变化。'
-    : '点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进';
+    ? '点候选看30分钟/K线；「＋」加入自选，「×」仅在本机隐藏当天候选。每根bar收盘前1分钟同时选当前与前一根，同票合并。'
+    : '点一只先看三图；「＋」加入自选，「×」隐藏不符合形态的候选（仅本机当天，不删自选）。';
   const empty = $('#empty');
   if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
-  empty.textContent = awaitingTodaySelection && !selected
-    ? '今日尚未自动选择股票 —— 上一交易日候选已隐藏；我的自选和历史归档保留，可点击自选股查看，或等待今日选股结果。'
-    : (isX
-      ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
-      : empty.dataset.pingdingText);
+  const allActiveHidden = rawCandidateSyms(activeStrategy).length > 0 &&
+    visibleCandidateSyms(activeStrategy).length === 0;
+  empty.textContent = allActiveHidden
+    ? '当前策略的候选已全部从本机列表隐藏；点左侧“恢复已删”即可找回，云端原始选股结果未改变。'
+    : (awaitingTodaySelection && !selected
+      ? '今日尚未自动选择股票 —— 上一交易日候选已隐藏；我的自选和历史归档保留，可点击自选股查看，或等待今日选股结果。'
+      : (isX
+        ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
+        : empty.dataset.pingdingText));
 }
 function renderXpgFresh(){
   const st = xpgState(), main = $('#xpgFbMain'), sub = $('#xpgFbSub');
@@ -2929,12 +3074,16 @@ function renderXpgList(){
   const cl = $('#xpgList');
   if (!cl) return;
   const st = xpgState();
-  const plus = activeStrategy === 'xpg30plus';
+  const strategyName = activeStrategy;
+  const plus = strategyName === 'xpg30plus';
+  const allSyms = st.syms;
+  const syms = visibleCandidateSyms(strategyName);
   const oldScroll = cl.scrollTop || 0;
   cl.innerHTML = '';
-  if (!st.syms.length) {
+  if (!syms.length) {
     let msg = '当前与前根暂无命中';
-    if (st.waitingToday) msg = st.loading ? '正在检查今日选股…' : '今日尚无已发布候选<br><span style="font-size:10px">上一交易日结果已隐藏，历史归档未删除</span>';
+    if (allSyms.length) msg = '本批候选已在本机隐藏<br><span style="font-size:10px">点下方“恢复已删”可找回，云端结果未改变</span>';
+    else if (st.waitingToday) msg = st.loading ? '正在检查今日选股…' : '今日尚无已发布候选<br><span style="font-size:10px">上一交易日结果已隐藏，历史归档未删除</span>';
     else if (st.loading && !st.doc) msg = '正在读取30分钟选股…';
     else if (!st.doc && st.error) msg = '读取失败<br>' + xEsc(st.error.slice(0, 60));
     else if (!st.doc) msg = '等待首次扫描结果<br><span style="font-size:10px">不会显示苹顶突破候选</span>';
@@ -2943,7 +3092,7 @@ function renderXpgList(){
     renderXpgFresh();
     return;
   }
-  st.syms.forEach(sym => {
+  syms.forEach(sym => {
     const it = st.map[sym] || {};
     const sigs = Array.isArray(it.signals) ? it.signals : null;
     const currentSig = sigs && sigs.find(s => s.signalRole === 'current');
@@ -2954,7 +3103,7 @@ function renderXpgList(){
     const inWatch = watch.includes(sym);
     const q = qCache[sym];
     const el = document.createElement('div');
-    el.className = 'witem ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
+    el.className = 'witem candidate-row ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
     el.dataset.sym = sym;
     el.title = plus
       ? 'RSI6 ' + xpgNum(it.rsi6) + '；EMA28 ' + xpgNum(it.expma28) +
@@ -2982,7 +3131,7 @@ function renderXpgList(){
         (bothSig && previousSig ? '<span class="xpg-up">前根 <b>+' + xpgNum(previousSig.chg) + '%</b></span>' : '') +
         metricsHtml + '</div>';
     if (inWatch) {
-      el.innerHTML = body;
+      el.innerHTML = '<div class="wmain">' + body + '</div>';
       el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
     } else {
       el.innerHTML = '<div class="wmain">' + body + '</div><button class="addbtn" title="加入自选">＋</button>';
@@ -2992,6 +3141,7 @@ function renderXpgList(){
         addToWatch(sym);
       });
     }
+    el.appendChild(candidateHideButton(sym, strategyName));
     cl.appendChild(el);
     updateSideItem(sym);
   });

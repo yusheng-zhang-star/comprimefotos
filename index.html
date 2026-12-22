@@ -1108,24 +1108,19 @@ function tipFormatter(bars){
       '<b>' + b.label + '</b><br>' +
       '开 ' + b.o.toFixed(2) + '　收 ' + b.c.toFixed(2) + '<br>' +
       '高 ' + b.h.toFixed(2) + '　低 ' + b.l.toFixed(2) + '<br>' +
-      '涨跌 <span style="color:' + col + '">' + (d >= 0 ? '+' : '') + d.toFixed(2) + '%</span>　量 ' + fmtVol(b.v) +
+      '涨跌 <span style="color:' + col + '">' + (d >= 0 ? '+' : '') + d.toFixed(2) + '%</span>' +
       '</div>';
   };
 }
 
 function buildOption(bars, title, zoom){
   const labels = bars.map(b => b.label);
-  const closes = bars.map(b => b.c);
   const kdata = bars.map(b => [b.o, b.c, b.l, b.h]);
-  const vols = bars.map(b => ({
-    value: b.v,
-    itemStyle: {color: b.c >= b.o ? 'rgba(214,69,65,.65)' : 'rgba(26,152,80,.65)'}
-  }));
   const zs = zoom && isFinite(zoom.start) && isFinite(zoom.end) ? zoom : {start: 0, end: 100};
   return {
     animation: false,
     dataZoom: [{
-      type: 'inside', xAxisIndex: [0, 1],
+      type: 'inside', xAxisIndex: [0],
       start: zs.start, end: zs.end,
       minValueSpan: 10,               // 最多放大到只剩约 10 根K线
       zoomOnMouseWheel: true,         // 滚轮缩放
@@ -1137,34 +1132,23 @@ function buildOption(bars, title, zoom){
     tooltip: {trigger: 'axis', confine: true, transitionDuration: 0,
               axisPointer: {type: 'cross', label: {fontSize: 10}},
               textStyle: {fontSize: 11}, formatter: tipFormatter(bars)},
-    axisPointer: {link: [{xAxisIndex: 'all'}]},
-    grid: [
-      {left: 6, right: 10, top: 28, height: '52%', containLabel: true},
-      {left: 6, right: 10, top: '73%', height: '14%', containLabel: true}
-    ],
-    xAxis: [
-      {type: 'category', data: labels, gridIndex: 0, boundaryGap: true,
-       axisLine: {lineStyle: {color: '#cbd5e1'}}, axisTick: {show: false},
-       axisLabel: {show: false}, splitLine: {show: false},
-       axisPointer: {label: {show: false}}, min: 'dataMin', max: 'dataMax'},
-      {type: 'category', data: labels, gridIndex: 1, boundaryGap: true,
-       axisLine: {lineStyle: {color: '#cbd5e1'}}, axisTick: {show: false},
-       axisLabel: {fontSize: 10, color: '#64748b', hideOverlap: true},
-       splitLine: {show: false}, min: 'dataMin', max: 'dataMax'}
-    ],
-    yAxis: [
-      {scale: true, gridIndex: 0, position: 'right', splitNumber: 3,
-       axisLine: {show: false}, axisTick: {show: false},
-       axisLabel: {fontSize: 10, color: '#64748b', formatter: v => (+v).toFixed(2)},
-       splitLine: {lineStyle: {color: '#eef2f6'}}},
-      {scale: true, gridIndex: 1, position: 'right', splitNumber: 1,
-       axisLine: {show: false}, axisTick: {show: false},
-       axisLabel: {show: false}, splitLine: {show: false}}
-    ],
+    grid: {left: 6, right: 10, top: 28, bottom: 26, containLabel: true},
+    xAxis: {
+      type: 'category', data: labels, gridIndex: 0, boundaryGap: true,
+      axisLine: {lineStyle: {color: '#cbd5e1'}}, axisTick: {show: false},
+      axisLabel: {fontSize: 10, color: '#64748b', hideOverlap: true},
+      splitLine: {show: false},
+      axisPointer: {label: {show: false}}, min: 'dataMin', max: 'dataMax'
+    },
+    yAxis: {
+      scale: true, gridIndex: 0, position: 'right', splitNumber: 3,
+      axisLine: {show: false}, axisTick: {show: false},
+      axisLabel: {fontSize: 10, color: '#64748b', formatter: v => (+v).toFixed(2)},
+      splitLine: {lineStyle: {color: '#eef2f6'}}
+    },
     series: [
       {type: 'candlestick', name: 'K', data: kdata, barMaxWidth: 8,
-       itemStyle: {color: UP, color0: DOWN, borderColor: UP, borderColor0: DOWN}},
-      {type: 'bar', name: '量', xAxisIndex: 1, yAxisIndex: 1, data: vols, barMaxWidth: 8}
+       itemStyle: {color: UP, color0: DOWN, borderColor: UP, borderColor0: DOWN}}
     ]
   };
 }

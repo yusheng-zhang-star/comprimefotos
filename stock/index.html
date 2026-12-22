@@ -377,6 +377,8 @@ body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:
 .xpg-sub{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;font-size:9.5px;line-height:1.45;color:var(--tsub,#6b7280);font-variant-numeric:tabular-nums}
 .xpg-sub b{font-weight:600;color:#1d4ed8}
 .xpg-sub .xpg-up b{color:#b91c1c}
+.pgbar.xpg .xpg-detail-signal{padding:2px 6px;border-radius:5px;background:rgba(37,99,235,.07);white-space:normal}
+html[data-theme="D"] .pgbar.xpg .xpg-detail-signal{background:rgba(147,197,253,.10)}
 .xpg-none{font-size:11px;color:var(--tsub,#9ca3af);text-align:center;padding:14px 8px;line-height:1.7}
 #xpgFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
 @media (min-width:1101px){
@@ -449,11 +451,11 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
     <div class="wlist pingding-only" id="candList" role="tabpanel"></div>
     <div class="xpg-head xpg-only" id="xpgHead">
       <b>放量大阳突破</b><em id="xpgCount">0 只</em>
-      <small>收盘前3分钟预选 · 本根涨＞4.5% · MA5＞MA60＞MA250</small>
+      <small>收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头</small>
     </div>
     <div id="xpgFreshBar" class="freshbar xpg-only" title="点击刷新30分钟选股">
       <span id="xpgFbMain">等待首次扫描…</span>
-      <span id="xpgFbSub">收盘前3分钟计算当时尚未收盘的K线，最后几分钟仍可能变化</span>
+      <span id="xpgFbSub">每根bar收盘前1分钟同时计算当前未收盘K线和前一根，同票合并显示</span>
     </div>
     <div class="wlist xpg-only" id="xpgList" role="tabpanel"></div>
     <div class="side-foot">
@@ -525,7 +527,7 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
   下方分时图为当日 9:30–11:30 / 13:00–15:00 每分钟收盘价与均价（累计成交额/累计成交量），蓝线为价格、黄线为均价、虚线为昨收；开盘前或休市时显示最近一个交易日的分时。五档盘口为买一~买五 / 卖一~卖五的申报价与申报量（手），外盘/内盘为当日主动买/主动卖累计手数。逐笔成交显示最近 20 笔（时间、成交价、手数、金额、主动买卖方向，价格红色=主动买、绿色=主动卖、灰色=中性盘），可上下滑动查看。
   30 分钟 K 线为不复权，日线 / 周线为前复权。默认根数：30 分钟 60 根（约 8 个交易日）、日线 120 根（约半年）、周线 100 根（约 2 年），可用每张图下方按钮或滚轮/拖动调整。
   自选列表不限 9 只（上限 200 只）：页面同一时刻只画<b>选中那一只</b>的三张图，所以列表可以放很多只；切换股票时另外两只不会占资源。「苹顶突破 V1.3」选股结果只放在左侧<b>待选区</b>，点「＋」才加入自选（不会自动塞进你的自选）；待选区里的股票也可以直接点开看三张图。本面板只做形态研判，不构成投资建议。
-  <p id="xpgFormulaFooter" class="xpg-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含当前根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；当前为阳线且收盘突破前5根最高价；当前实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤当前实体的0.6；当前收盘/上一根收盘＞1.045（本根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；定时在每根bar收盘前3分钟判断当时最新bar（9:57、10:27、10:57、11:27、13:27、13:57、14:27、14:57），属于未收盘预选，不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
+  <p id="xpgFormulaFooter" class="xpg-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含信号根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；信号根为阳线且收盘突破前5根最高价；信号根实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤信号根实体的0.6；信号根收盘/上一根收盘＞1.045（该根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；定时在每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar（9:59、10:29、10:59、11:29、13:29、13:59、14:29、14:59），同一股票两根都命中只显示一只，但保留两组信号明细；10:00当前bar的前一根是上一交易日15:00 bar，13:30当前bar的前一根是11:30 bar。未收盘信号随后可能变化；不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
 </footer>
 
 <script>/* ECharts 5.5.1 (Apache-2.0) 内联，离线可用，不依赖CDN */
@@ -1415,16 +1417,38 @@ function renderPgBar(){
     const xdoc = strategyStore.xpg30.doc;
     const xForming = !!(xdoc && xdoc.barStatus === 'forming' &&
       (!pg.bar || String(pg.bar) === String(xdoc.bar)));
+    const xSigs = Array.isArray(pg.signals) && pg.signals.length ? pg.signals : null;
+    let xBarHtml, xSignalHtml;
+    if (xSigs) {
+      xBarHtml = '<span>扫描目标 <b>' + xEsc((xdoc && xdoc.bar_time) || pg.bar_time || '--') + '</b>' +
+        (xdoc && xdoc.barStatus === 'forming' ? '<b style="color:#d97706"> · 当前未收盘</b>' : '') +
+        '<b> · 当前+前根</b></span>';
+      xSignalHtml = xSigs.map(s => {
+        const role = s.signalRole === 'previous' ? '前根' : '当前';
+        const forming = s.barStatus === 'forming';
+        const state = forming ? '未收盘' : '已收盘';
+        const bt = String(s.bar_time || s.bar || '--');
+        const title = '前5振幅 ' + n(s.amp15) + '%；前5高 ' + n(s.edge) +
+          '；MA5/60/250 ' + n(s.ma5) + '/' + n(s.ma60) + '/' + n(s.ma250);
+        return '<span class="xpg-detail-signal" title="' + xEsc(title) + '">' +
+          '<b style="color:' + (role === '前根' ? '#2563eb' : '#d97706') + '">' + role + '</b> ' +
+          xEsc(bt.slice(5)) + ' ' + state + ' · 涨幅 <b>+' + n(s.chg) + '%</b> · ' +
+          '实体/前5均 <b>' + n(s.bodyRatio) + '×</b> · 振幅 ' + n(s.amp15) + '%</span>';
+      }).join('');
+    } else {
+      xBarHtml = '<span>选股bar <b>' + xEsc(pg.bar_time || pg.bar || (xdoc && xdoc.bar_time) || '--') + '</b>' +
+        (xForming ? '<b style="color:#d97706"> · 未收盘预选</b>' : '') + '</span>';
+      xSignalHtml = '<span>本根涨幅 <b>+' + n(pg.chg) + '%</b></span>' +
+        '<span>实体/前5均实体 <b>' + n(pg.bodyRatio) + '×</b></span>';
+    }
     bar.className = 'pgbar xpg';
     bar.style.display = 'flex';
     bar.innerHTML =
       '<span class="tag">30分钟选股</span>' +
       '<b>放量大阳突破</b>' +
-      '<span>选股bar <b>' + xEsc(pg.bar_time || pg.bar || (xdoc && xdoc.bar_time) || '--') + '</b>' +
-        (xForming ? '<b style="color:#d97706"> · 未收盘预选</b>' : '') + '</span>' +
-      '<span>本根涨幅 <b>+' + n(pg.chg) + '%</b></span>' +
-      '<span>实体/前5均实体 <b>' + n(pg.bodyRatio) + '×</b></span>' +
-      '<span>前5振幅 ' + n(pg.amp15) + '%</span>' +
+      xBarHtml +
+      xSignalHtml +
+      (xSigs ? '' : '<span>前5振幅 ' + n(pg.amp15) + '%</span>') +
       '<span>前5高 ' + n(pg.edge) + '</span>' +
       '<span>' + (pg.upperRatio == null ? '光头' : '实体/上影 ' + n(pg.upperRatio)) + '</span>' +
       '<span>MA5/60/250 ' + n(pg.ma5) + '/' + n(pg.ma60) + '/' + n(pg.ma250) + '</span>' +
@@ -2690,7 +2714,7 @@ function syncStrategyChrome(){
   $('#importBtn').textContent = '全部加入自选 (' + left + ')';
   $('#importBtn').disabled = !left;
   $('#candFootNote').textContent = isX
-    ? '点候选看30分钟/K线；点「＋」才加入自选。每根bar收盘前3分钟预选，未收盘信号可能变化。'
+    ? '点候选看30分钟/K线；点「＋」才加入自选。每根bar收盘前1分钟同时选当前与前一根，同票合并，未收盘信号可能变化。'
     : '点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进';
   const empty = $('#empty');
   if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
@@ -2708,23 +2732,37 @@ function renderXpgFresh(){
   }
   if (!st.doc) {
     main.textContent = st.error ? '读取失败，暂无上一版数据' : (st.notFound ? '等待首次扫描结果' : '暂无已发布结果');
-    sub.textContent = st.error ? st.error.slice(0, 80) : '云端在收盘前3分钟计算当前bar；此处不回退苹顶数据';
+    sub.textContent = st.error ? st.error.slice(0, 80) : '云端在收盘前1分钟计算当前bar，并合并前一根信号；此处不回退苹顶数据';
     return;
   }
   const d = st.doc;
   const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
   const stale = d.staleSession || (d.date && d.date !== today);
   const bar = String(d.bar_time || d.bar || '--');
+  const dual = d.scanScope === 'current_and_previous' || d.includePreviousBar === true;
   const timing = d.selectionMode === 'preclose'
     ? (d.barStatus === 'forming' ? '未收盘预选' : '收盘补扫')
     : '已收盘';
   main.innerHTML = '<span class="fbdot" style="' + (stale ? 'background:#f59e0b' : '') + '"></span>' +
-    '选股bar ' + xEsc(bar.slice(5)) + ' · ' + timing + (stale ? ' · 最近交易日' : '');
+    (dual ? '当前bar ' : '选股bar ') + xEsc(bar.slice(5)) + ' · ' + timing +
+    (dual ? ' · 含前根' : '') + (stale ? ' · 最近交易日' : '');
   const cov = Number.isFinite(+d.coverage) ? '覆盖' + (+d.coverage * 100).toFixed(0) + '%' : '';
   const matched = Number.isFinite(+d.barMatch) ? '同bar ' + (+d.barMatch * 100).toFixed(0) + '%' : '';
-  sub.textContent = '扫描 ' + (d.scan || '--') + ' · 命中 ' + (d.count == null ? st.syms.length : d.count) +
-    ' · ' + [cov, matched].filter(Boolean).join(' · ') + (st.loading ? ' · 刷新中…' : '') +
-    (st.error ? ' · 本次刷新失败，保留上一版' : '');
+  const count = d.count == null ? st.syms.length : d.count;
+  const parts = ['扫描 ' + (d.scan || '--')];
+  if (dual) {
+    if (d.previousBarTime) parts.push('前根 ' + String(d.previousBarTime).slice(5));
+    parts.push('命中 ' + count + ' 只（当前 ' + (+d.currentCount || 0) +
+      ' / 前根 ' + (+d.previousCount || 0) +
+      ((+d.bothCount || 0) ? ' / 双中 ' + (+d.bothCount) : '') + '）');
+  } else {
+    parts.push('命中 ' + count);
+  }
+  if (cov) parts.push(cov);
+  if (matched) parts.push(matched);
+  if (st.loading) parts.push('刷新中…');
+  if (st.error) parts.push('本次刷新失败，保留上一版');
+  sub.textContent = parts.join(' · ');
 }
 function renderXpgList(){
   const cl = $('#xpgList');
@@ -2733,32 +2771,41 @@ function renderXpgList(){
   const oldScroll = cl.scrollTop || 0;
   cl.innerHTML = '';
   if (!st.syms.length) {
-    let msg = '本次预选暂无命中';
+    let msg = '当前与前根暂无命中';
     if (st.loading && !st.doc) msg = '正在读取30分钟选股…';
     else if (!st.doc && st.error) msg = '读取失败<br>' + xEsc(st.error.slice(0, 60));
     else if (!st.doc) msg = '等待首次扫描结果<br><span style="font-size:10px">不会显示苹顶突破候选</span>';
-    else if (st.doc && st.doc.bar_time) msg = '该bar没有符合全部条件的股票<br><span style="font-size:10px">' + xEsc(st.doc.bar_time) + '</span>';
+    else if (st.doc && st.doc.bar_time) msg = '当前与前一根均无符合全部条件的股票<br><span style="font-size:10px">扫描目标 ' + xEsc(st.doc.bar_time) + '</span>';
     cl.innerHTML = '<div class="xpg-none">' + msg + '</div>';
     renderXpgFresh();
     return;
   }
   st.syms.forEach(sym => {
     const it = st.map[sym] || {};
+    const sigs = Array.isArray(it.signals) ? it.signals : null;
+    const currentSig = sigs && sigs.find(s => s.signalRole === 'current');
+    const previousSig = sigs && sigs.find(s => s.signalRole === 'previous');
+    const bothSig = !!(currentSig && previousSig);
+    const roleText = bothSig ? '当前+前根' : (it.signalRole === 'previous' ? '前根' : (it.signalRole === 'current' ? '当前' : ''));
+    const gainLabel = sigs ? (it.signalRole === 'previous' ? '前根' : '当前') : '本根';
     const inWatch = watch.includes(sym);
     const q = qCache[sym];
     const el = document.createElement('div');
     el.className = 'witem ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
     el.dataset.sym = sym;
     el.title = 'MA5/60/250 ' + xpgNum(it.ma5) + '/' + xpgNum(it.ma60) + '/' + xpgNum(it.ma250) +
-      '；前5振幅 ' + xpgNum(it.amp15) + '%；前5高 ' + xpgNum(it.edge);
+      '；前5振幅 ' + xpgNum(it.amp15) + '%；前5高 ' + xpgNum(it.edge) +
+      (previousSig ? '；前根 ' + (previousSig.bar_time || previousSig.bar) + ' +' + xpgNum(previousSig.chg) + '%' : '');
     const body =
       '<div class="wl1"><span class="wname">' + xEsc((q && q.name) || it.name || sym.slice(2)) + '</span>' +
         '<span class="wpct flat">--</span></div>' +
       '<div class="wl2"><span class="wcode">' + sym.slice(2) + '</span>' +
         '<span class="pill b">30分</span>' +
+        (roleText ? '<span class="pill ' + (bothSig ? 'a' : 'b') + '">' + roleText + '</span>' : '') +
         (inWatch ? '<span class="pill c">已在自选</span>' : '') +
         '<span class="wpx flat">' + xpgNum(it.price) + '</span></div>' +
-      '<div class="xpg-sub"><span class="xpg-up">本根 <b>+' + xpgNum(it.chg) + '%</b></span>' +
+      '<div class="xpg-sub"><span class="xpg-up">' + gainLabel + ' <b>+' + xpgNum(it.chg) + '%</b></span>' +
+        (bothSig && previousSig ? '<span class="xpg-up">前根 <b>+' + xpgNum(previousSig.chg) + '%</b></span>' : '') +
         '<span>实体 <b>' + xpgNum(it.bodyRatio) + '×</b></span>' +
         '<span>振幅 ' + xpgNum(it.amp15) + '%</span></div>';
     if (inWatch) {

@@ -600,7 +600,24 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 const MAX = 200;                 // 列表上限（页面只画选中的一只，不再受 9 只限制）
 const KEY = 'wb_stock_panel_v1';
 const SEL_KEY = 'wb_stock_panel_sel_v1';
+const SEL_DAY_KEY = 'wb_stock_panel_sel_day_v1';
 const DEFAULT = ['sz300308', 'sz300750', 'sz002371', 'sh600519'];   // 首次打开的默认自选
+
+/* 每日晨间重置：只隐藏上一交易日候选和上次选中详情，不删除自选或历史归档。 */
+function stockToday(){
+  return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function stockDocDate(doc){
+  const raw = doc && [doc.date, doc.bar_time, doc.ts, doc.bar].find(v => v != null && String(v).trim());
+  const m = String(raw || '').match(/(20\d{2})-?(\d{2})-?(\d{2})/);
+  return m ? (m[1] + '-' + m[2] + '-' + m[3]) : '';
+}
+function isCurrentStockSession(doc){
+  const d = stockDocDate(doc);
+  return !d || d === stockToday();       // 无法识别日期时保持兼容，不臆测清空
+}
+let panelSessionDay = stockToday();
+let awaitingTodaySelection = false;
 const UP = '#d64541', DOWN = '#1a9850';                            // A股 红涨绿跌
 const K_TITLE = {m30: '30分钟', day: '日线', week: '周线'};
 const KINDS = ['m30', 'day', 'week'];
@@ -663,9 +680,9 @@ let activeStrategy = (() => {
 })();
 const strategyStore = {
   xpg30: {doc: null, map: Object.create(null), syms: [], set: new Set(),
-          loading: false, error: '', notFound: false, lastLoad: 0},
+          loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
   xpg30plus: {doc: null, map: Object.create(null), syms: [], set: new Set(),
-              loading: false, error: '', notFound: false, lastLoad: 0},
+              loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
 };
 function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
 function activeSyms(){
@@ -1598,12 +1615,18 @@ function updateSideItem(sym){
   });
 }
 
+function markStockSelection(sym){
+  lsSet(SEL_KEY, sym);
+  lsSet(SEL_DAY_KEY, stockToday());
+}
+
 function selectSym(sym, opts){
   opts = opts || {};
   if (!watch.includes(sym) && !activeSet().has(sym)) return;
   selected = sym;
   detail.sym = sym;
-  lsSet(SEL_KEY, sym);
+  awaitingTodaySelection = false;
+  markStockSelection(sym);
   $('#empty').style.display = 'none';
   $('#detail').style.display = 'block';
   document.querySelectorAll('.witem').forEach(el => el.classList.toggle('sel', el.dataset.sym === sym));
@@ -1637,7 +1660,7 @@ function addToWatch(sym){
   $('#detail').style.display = 'block';
   selected = sym;
   detail.sym = sym;
-  lsSet(SEL_KEY, sym);
+  markStockSelection(sym);
   renderSide();
   hint('已加入自选：' + ((qCache[sym] && qCache[sym].name) || (activeItem(sym) && activeItem(sym).name) || sym.slice(2)));
   refreshQuotes(true);
@@ -1731,6 +1754,7 @@ function tick(){
   const info = mktInfo();
   const on = info.trading;
   const now = Date.now();
+  if (stockToday() !== panelSessionDay) resetPanelForNewDay();
   updateStatus(false);
   if (document.hidden) return;
   // 收盘后也要保持价格可见：非交易时段按 60s 慢刷一次（走本站代理，30s 边缘缓存，开销极小）
@@ -1780,20 +1804,63 @@ function refreshAll(){
   }
 }
 
+/* ================= 每日晨间重置 ================= */
+function clearPingdingCandidatesForToday(){
+  PINGGUO.items = [];
+  PINGGUO.date = '';
+  PINGGUO.waitingToday = true;
+  Object.keys(pgMap).forEach(k => delete pgMap[k]);
+  candSyms.length = 0;
+  candSet.clear();
+}
+
+function resetPanelForNewDay(){
+  panelSessionDay = stockToday();
+  awaitingTodaySelection = true;
+  selected = null;
+  detail.sym = null;
+  detail.tick = null;
+  $('#detail').style.display = 'none';
+  $('#empty').style.display = 'block';
+  $('#delSel').disabled = true;
+  clearPingdingCandidatesForToday();
+  XPG_STRATEGIES.forEach(name => {
+    const st = strategyStore[name];
+    st.map = Object.create(null);
+    st.syms = [];
+    st.set = new Set();
+    st.waitingToday = true;
+  });
+  Object.keys(kCache).forEach(k => delete kCache[k]);
+  Object.keys(mCache).forEach(k => delete mCache[k]);
+  renderSide();
+  renderPgBar();
+  try { window.dispatchEvent(new CustomEvent('stock:newday')); } catch (e) {}
+  if (!document.hidden) {
+    $('#freshBar').click();
+    loadXpgCandidates(true, 'xpg30');
+    loadXpgCandidates(true, 'xpg30plus');
+  }
+}
+
 /* ================= 启动 ================= */
 function boot(){
   buildDetail();
   watch = loadWatch();
+  if (!isCurrentStockSession(PINGGUO)) clearPingdingCandidatesForToday();
   renderSide();                      // 自选 + 苹顶待选区（选股结果不自动进自选，点＋才加）
   const saved = lsGet(SEL_KEY);
+  const canRestore = !!saved && lsGet(SEL_DAY_KEY) === stockToday();
   selected = null;
-  if (watch.length) {
+  awaitingTodaySelection = !canRestore;
+  if (watch.length && canRestore) {
     $('#empty').style.display = 'none';
     $('#detail').style.display = 'block';
     selectSym(watch.includes(saved) ? saved : watch[0], {scrollDetail: false});
   } else {
     $('#empty').style.display = 'block';
     $('#detail').style.display = 'none';
+    syncStrategyChrome();
   }
   refreshQuotes(true);
   setInterval(tick, 1000);
@@ -1838,6 +1905,13 @@ function boot(){
   function paintFresh(){
     var fb = document.getElementById('fbMain');
     if (!fb) return;
+    if (PINGGUO.waitingToday) {
+      fb.className = lastErr ? 'fbwarn' : '';
+      fb.innerHTML = '<span class="fbdot" style="background:' + (lastErr ? '#dc2626' : '#f59e0b') + '"></span>' +
+        '今日尚未发布候选 · 上一交易日结果已隐藏 · 历史归档保留' +
+        (lastErr ? ' · 拉取失败(' + lastErr + ')' : '');
+      return;
+    }
     var ts = (PINGGUO && PINGGUO.ts) || '';
     var cnt = (PINGGUO && PINGGUO.items || []).length;
     var age = null;
@@ -1859,6 +1933,16 @@ function boot(){
   /* ---------- 用 JSON 覆盖 PINGGUO（对象常量可改字段，故不需要重建页面） ---------- */
   function applyDoc(doc){
     if (!doc || !Array.isArray(doc.items)) return false;
+    if (doc._src !== 'snap' && !isCurrentStockSession(doc)) {
+      PINGGUO.ts = String(doc.ts || '');
+      PINGGUO.label = doc.label || ('苹顶突破 V1.3 · ' + (doc.ts || ''));
+      PINGGUO.date = doc.date || stockDocDate(doc);
+      PINGGUO.scan = doc.scan || '';
+      PINGGUO._src = doc._src || 'json';
+      clearPingdingCandidatesForToday();
+      return true;
+    }
+    PINGGUO.waitingToday = false;
     PINGGUO.ts = String(doc.ts || '');
     PINGGUO.label = doc.label || ('苹顶突破 V1.3 · ' + (doc.ts || ''));
     PINGGUO.date = doc.date || '';
@@ -2268,6 +2352,7 @@ function boot(){
 
   /* ---------------- 快照回放：拦截 candidates.json 的 fetch，让原有数据层照着快照渲染 ---------------- */
   function applyDoc(doc){
+    PINGGUO.waitingToday = false;
     PINGGUO.ts = String(doc.ts || '');
     PINGGUO.label = doc.label || ('苹顶突破 V1.3 · ' + (doc.ts || ''));
     PINGGUO.date = doc.date || '';
@@ -2392,6 +2477,15 @@ function boot(){
     paintTimeline();
     loadHistory();
     loadSenti();
+    window.addEventListener('stock:newday', function(){
+      snap.mode = false; snap.doc = null; snap.hhmm = '';
+      var sb = document.getElementById(SNAP_ATTR);
+      if (sb) sb.style.display = 'none';
+      histSlots = [];
+      paintTimeline();
+      loadHistory();
+      loadSenti();
+    });
     setInterval(function(){
       if (document.hidden) return;
       var d = new Date(Date.now() + 8*3600*1000);
@@ -2778,13 +2872,20 @@ function syncStrategyChrome(){
     : '点一只先看三图；要买/要跟踪再点「＋」才加进自选，不点就不进';
   const empty = $('#empty');
   if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
-  empty.textContent = isX
-    ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
-    : empty.dataset.pingdingText;
+  empty.textContent = awaitingTodaySelection && !selected
+    ? '今日尚未自动选择股票 —— 上一交易日候选已隐藏；我的自选和历史归档保留，可点击自选股查看，或等待今日选股结果。'
+    : (isX
+      ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
+      : empty.dataset.pingdingText);
 }
 function renderXpgFresh(){
   const st = xpgState(), main = $('#xpgFbMain'), sub = $('#xpgFbSub');
   if (!main || !sub) return;
+  if (st.waitingToday) {
+    main.textContent = st.loading ? '正在检查今日选股…' : '今日尚未发布候选';
+    sub.textContent = '上一交易日结果已在晨间隐藏；我的自选和历史归档保留，等今天扫描发布后自动显示';
+    return;
+  }
   if (st.loading && !st.doc) {
     main.textContent = '正在读取独立30分钟选股…';
     sub.textContent = '不会混用苹顶突破候选';
@@ -2833,7 +2934,8 @@ function renderXpgList(){
   cl.innerHTML = '';
   if (!st.syms.length) {
     let msg = '当前与前根暂无命中';
-    if (st.loading && !st.doc) msg = '正在读取30分钟选股…';
+    if (st.waitingToday) msg = st.loading ? '正在检查今日选股…' : '今日尚无已发布候选<br><span style="font-size:10px">上一交易日结果已隐藏，历史归档未删除</span>';
+    else if (st.loading && !st.doc) msg = '正在读取30分钟选股…';
     else if (!st.doc && st.error) msg = '读取失败<br>' + xEsc(st.error.slice(0, 60));
     else if (!st.doc) msg = '等待首次扫描结果<br><span style="font-size:10px">不会显示苹顶突破候选</span>';
     else if (st.doc && st.doc.bar_time) msg = '当前与前一根均无符合全部条件的股票<br><span style="font-size:10px">扫描目标 ' + xEsc(st.doc.bar_time) + '</span>';
@@ -2918,8 +3020,9 @@ function loadXpgCandidates(force, strategyName){
     return {notFound: false, doc: j};
   }).then(res => {
     const doc = res.doc;
+    const currentSession = !doc || isCurrentStockSession(doc);
     const map = Object.create(null), syms = [], set = new Set();
-    if (doc) {
+    if (doc && currentSession) {
       (doc.items || []).forEach(it => {
         const sym = normSym(it && it.code);
         if (!sym || !validSym(sym) || set.has(sym)) return;
@@ -2930,6 +3033,7 @@ function loadXpgCandidates(force, strategyName){
     st.map = map;
     st.syms = syms;
     st.set = set;
+    st.waitingToday = !!doc && !currentSession;
     st.notFound = res.notFound;
     st.lastLoad = Date.now();
     st.error = '';

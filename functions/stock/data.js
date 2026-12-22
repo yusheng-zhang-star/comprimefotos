@@ -5,12 +5,13 @@
 // 白名单与 publish.js 对应；只读、no-store，不存在的键直接 404。
 
 const PINGDING_KEY_RE = /^(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json)$/;
-const XPG30_KEY_RE = /^(?:xpg30|xpg30plus)\/(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
-const STRATEGIES = new Set(['pingding', 'xpg30', 'xpg30plus']);
+const XPG30_KEY_RE = /^(?:xpg30|xpg30plus|fundbuy)\/(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
+const STRATEGIES = new Set(['pingding', 'xpg30', 'xpg30plus', 'fundbuy']);
 const HISTORY_BASE = {
   pingding: 'stock',
   xpg30: 'stock/xpg30',
   xpg30plus: 'stock/xpg30plus',
+  fundbuy: 'stock/fundbuy',
 };
 
 const BASE = {

@@ -347,8 +347,8 @@ html[data-theme="D"] #side .cnt,
 html[data-theme="D"] #side .note,
 html[data-theme="D"] #side small{color:#a9b6ae!important}
 
-/* ---- 选股公式选项卡：苹顶、xpg30、xpg30plus 数据/状态完全分开 ---- */
-#strategyTabs{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:4px;padding:8px 8px 7px;border-top:1px solid #eef2f6;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+/* ---- 选股公式选项卡：苹顶、xpg30、xpg30plus、fundbuy 数据/状态完全分开 ---- */
+#strategyTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px 8px 7px;border-top:1px solid #eef2f6;border-bottom:1px solid #e5e7eb;background:#f8fafc}
 .strategy-tab{min-width:0;height:30px;padding:0 4px;border:1px solid #dbe2ea;border-radius:7px;background:#fff;color:#52606d;font-size:11px;line-height:28px;white-space:nowrap}
 .strategy-tab:hover{background:#eef2f7}
 .strategy-tab em{font-style:normal;font-variant-numeric:tabular-nums;margin-left:2px;padding:0 3px;border-radius:5px;background:#eef2f7;color:#64748b;font-size:9.5px}
@@ -358,6 +358,9 @@ html[data-theme="D"] #side small{color:#a9b6ae!important}
 .strategy-tab[data-strategy="xpg30"].on em{background:#dbeafe;color:#1d4ed8}
 .strategy-tab[data-strategy="xpg30plus"].on{background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9;font-weight:700}
 .strategy-tab[data-strategy="xpg30plus"].on em{background:#ede9fe;color:#6d28d9}
+.strategy-tab[data-strategy="fundbuy"]{font-size:10.5px}
+.strategy-tab[data-strategy="fundbuy"].on{background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:700}
+.strategy-tab[data-strategy="fundbuy"].on em{background:#d1fae5;color:#047857}
 .xpg-only{display:none}
 body.strategy-xpg .xpg-only{display:block}
 body.strategy-xpg .pingding-only{display:none!important}
@@ -373,6 +376,14 @@ body.strategy-xpg #enhFund{display:none!important}
 body.strategy-xpgplus .xpg-head{background:#f5f3ff}
 body.strategy-xpgplus #xpgHead b{color:#6d28d9}
 body.strategy-xpgplus #xpgHead em{background:#ede9fe;color:#6d28d9}
+.pgbar.fundbuy{background:#ecfdf5;border-bottom-color:#d1fae5;color:#065f46}
+.pgbar.fundbuy .tag{background:#059669}
+body.strategy-fund .xpg-head{background:#ecfdf5}
+body.strategy-fund #xpgHead b{color:#047857}
+body.strategy-fund #xpgHead em{background:#d1fae5;color:#047857}
+.fund-filter-row{display:none;flex:1 1 100%;align-items:center;gap:6px;margin-top:2px;font-size:10px;color:var(--tsub,#6b7280)}
+body.strategy-fund .fund-filter-row{display:flex}
+#fundFilter{height:24px;max-width:150px;padding:0 5px;border:1px solid #a7f3d0;border-radius:6px;background:#fff;color:#047857;font-size:10px}
 .xpg-head{padding:8px 10px 6px;border-top:1px solid #e5e7eb;background:#f5f9ff}
 body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .xpg-head b{font-size:12px;color:#1e40af}
@@ -384,19 +395,35 @@ body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:
 .xpg-sub{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;font-size:9.5px;line-height:1.45;color:var(--tsub,#6b7280);font-variant-numeric:tabular-nums}
 .xpg-sub b{font-weight:600;color:#1d4ed8}
 .xpg-sub .xpg-up b{color:#b91c1c}
+.fund-badge{display:inline-block;padding:0 4px;border-radius:4px;line-height:14px;font-size:9px;white-space:nowrap}
+.fund-badge.in{background:#dcfce7;color:#047857}
+.fund-badge.div{background:#fef3c7;color:#b45309}
+.fund-badge.out{background:#fee2e2;color:#b91c1c}
+.fund-badge.err{background:#f1f5f9;color:#64748b}
+.fund-signal{font-weight:700;white-space:nowrap}
+.fund-signal.strong{color:#b91c1c}
+.fund-signal.watch{color:#b45309}
+.fund-signal.wait{color:#64748b}
+.fund-signal.veto{color:#047857}
+.fund-score{font-weight:700;color:#047857}
+.fund-net.pos{color:#b91c1c}
+.fund-net.neg{color:#047857}
+.pgbar.fundbuy .wes-dim{padding:1px 5px;border-radius:4px;background:rgba(5,150,105,.08);white-space:nowrap}
+.pgbar.fundbuy .wes-dim.zero{color:#94a3b8;background:rgba(100,116,139,.08)}
 .pgbar.xpg .xpg-detail-signal{padding:2px 6px;border-radius:5px;background:rgba(37,99,235,.07);white-space:normal}
 html[data-theme="D"] .pgbar.xpg .xpg-detail-signal{background:rgba(147,197,253,.10)}
 .xpg-none{font-size:11px;color:var(--tsub,#9ca3af);text-align:center;padding:14px 8px;line-height:1.7}
-#xpgFormulaFooter,#xpgPlusFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
-.xpg30-only,.xpgplus-only{display:none}
-body.strategy-xpg:not(.strategy-xpgplus) .xpg30-only{display:block}
+#xpgFormulaFooter,#xpgPlusFormulaFooter,#fundFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
+.xpg30-only,.xpgplus-only,.fund-only{display:none}
+body.strategy-xpg:not(.strategy-xpgplus):not(.strategy-fund) .xpg30-only{display:block}
 body.strategy-xpgplus .xpgplus-only{display:block}
+body.strategy-fund .fund-only{display:block}
 @media (min-width:1101px){
   body.strategy-xpg #xpgList{flex:1 1 0;max-height:none;min-height:150px;overflow:auto}
 }
 @media (max-width:1100px){
   body.strategy-xpg #xpgList{display:flex;flex-wrap:wrap;max-height:190px}
-  #strategyTabs{padding:7px 10px}
+  #strategyTabs{grid-template-columns:.85fr 1fr 1fr .9fr;padding:7px 10px}
   .strategy-tab{height:32px;font-size:12px}
 }
 @media (max-width:600px){
@@ -413,6 +440,7 @@ html[data-theme] .strategy-tab.on{color:#fff!important}
 html[data-theme] .strategy-tab[data-strategy="pingding"].on{background:#c2410c!important;border-color:#c2410c!important}
 html[data-theme] .strategy-tab[data-strategy="xpg30"].on{background:#2563eb!important;border-color:#2563eb!important}
 html[data-theme] .strategy-tab[data-strategy="xpg30plus"].on{background:#7c3aed!important;border-color:#7c3aed!important}
+html[data-theme] .strategy-tab[data-strategy="fundbuy"].on{background:#047857!important;border-color:#047857!important}
 html[data-theme="D"] #xpgHead b{color:#93c5fd!important}
 html[data-theme="D"] body.strategy-xpgplus #xpgHead b{color:#c4b5fd!important}
 html[data-theme="D"] #xpgList .witem{background:var(--tsoft)!important;color:var(--tfg)!important}
@@ -422,6 +450,19 @@ html[data-theme="D"] #xpgList .wpx{color:#cdd8d0!important}
 html[data-theme="D"] #xpgList .wpx.up{color:#ff8f87!important}
 html[data-theme="D"] #xpgList .wpx.down{color:#63dd92!important}
 html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
+html[data-theme="D"] .fund-badge.in{background:rgba(52,211,153,.14);color:#6ee7b7}
+html[data-theme="D"] .fund-badge.div{background:rgba(251,191,36,.14);color:#f0c674}
+html[data-theme="D"] .fund-badge.out{background:rgba(248,113,113,.14);color:#ff8f87}
+html[data-theme="D"] .fund-badge.err{background:rgba(148,163,184,.14);color:#a9b6ae}
+html[data-theme="D"] .fund-signal.strong{color:#ff8f87}
+html[data-theme="D"] .fund-signal.watch{color:#f0c674}
+html[data-theme="D"] .fund-signal.wait{color:#a9b6ae}
+html[data-theme="D"] .fund-signal.veto{color:#63dd92}
+html[data-theme="D"] .fund-score{color:#6ee7b7}
+html[data-theme="D"] .fund-net.pos{color:#ff8f87}
+html[data-theme="D"] .fund-net.neg{color:#63dd92}
+html[data-theme="D"] .pgbar.fundbuy .wes-dim{background:rgba(110,231,183,.10)}
+html[data-theme="D"] .pgbar.fundbuy .wes-dim.zero{color:#7f8c84;background:rgba(148,163,184,.08)}
 
 /* ---- 候选手动删除：只隐藏本机当天列表，不删除云端结果或自选股 ---- */
 #candList .candidate-row .hidebtn,
@@ -478,6 +519,7 @@ html[data-theme="D"] #restoreDismissed{background:#3a3a2a!important;border-color
       <button type="button" class="strategy-tab on" data-strategy="pingding" role="tab" aria-selected="true" aria-controls="candList" title="苹顶突破 V1.3">苹顶突破<em id="pdTabCount">0</em></button>
       <button type="button" class="strategy-tab" data-strategy="xpg30" role="tab" aria-selected="false" aria-controls="xpgList" title="30分钟放量大阳突破">放量大阳<em id="xpgTabCount">--</em></button>
       <button type="button" class="strategy-tab" data-strategy="xpg30plus" role="tab" aria-selected="false" aria-controls="xpgList" title="30分钟共振：2号过滤 + 小苹果核心形态">30分共振<em id="xpgPlusTabCount">--</em></button>
+      <button type="button" class="strategy-tab" data-strategy="fundbuy" role="tab" aria-selected="false" aria-controls="xpgList" title="苹顶候选 → 逐笔资金验证 → WES洗盘结束买点">资金买点<em id="fundTabCount">--</em></button>
     </div>
     <h3 class="cand-h pingding-only" id="pgHead">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
     <div id="freshBar" class="freshbar pingding-only" title="点击立即刷新">
@@ -488,6 +530,16 @@ html[data-theme="D"] #restoreDismissed{background:#3a3a2a!important;border-color
     <div class="xpg-head xpg-only" id="xpgHead">
       <b id="xpgHeadTitle">放量大阳突破</b><em id="xpgCount">0 只</em>
       <small id="xpgHeadSmall">收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头</small>
+      <div class="fund-filter-row" id="fundFilterRow">
+        <label for="fundFilter">列表筛选</label>
+        <select id="fundFilter" aria-label="资金买点列表筛选">
+          <option value="all">全部资金验证</option>
+          <option value="qualified">仅真流入</option>
+          <option value="watch">强 + 观察</option>
+          <option value="strong">仅买点强</option>
+          <option value="error">仅数据缺失</option>
+        </select>
+      </div>
     </div>
     <div id="xpgFreshBar" class="freshbar xpg-only" title="点击刷新30分钟选股">
       <span id="xpgFbMain">等待首次扫描…</span>
@@ -566,6 +618,7 @@ html[data-theme="D"] #restoreDismissed{background:#3a3a2a!important;border-color
   自选列表不限 9 只（上限 200 只）：页面同一时刻只画<b>选中那一只</b>的三张图，所以列表可以放很多只；切换股票时另外两只不会占资源。「苹顶突破 V1.3」选股结果只放在左侧<b>待选区</b>，点「＋」才加入自选（不会自动塞进你的自选）；待选区里的股票也可以直接点开看三张图。本面板只做形态研判，不构成投资建议。
   <p id="xpgFormulaFooter" class="xpg30-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含信号根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；信号根为阳线且收盘突破前5根最高价；信号根实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤信号根实体的0.6；信号根收盘/上一根收盘＞1.045（该根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；定时在每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar（9:59、10:29、10:59、11:29、13:29、13:59、14:29、14:59），同一股票两根都命中只显示一只，但保留两组信号明细；10:00当前bar的前一根是上一交易日15:00 bar，13:30当前bar的前一根是11:30 bar。未收盘信号随后可能变化；不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
   <p id="xpgPlusFormulaFooter" class="xpgplus-only"><b>30分钟共振口径（xpg30plus-v1.1）：</b>信号根为阳线，且满足任一涨幅—影线档位：3%＜ZF≤3.7%时上影/实体＜0.2；3.7%＜ZF≤4.5%时＜0.35；4.5%＜ZF≤5%时＜0.5；前三档均要求下影/实体≤0.5。ZF＞5%时要求上影/实体＜0.8，<b>此档不额外限制下影</b>。另需RSI6＞50、收盘＞MA250、收盘＞EMA28且（收盘−EMA28）/实体≥0.5。历史平台：最近250根内存在平盘，并至少有一根同时满足“该根平盘、截至该根的8根内平盘≥3次、该根相对前1～7根中任一收盘价涨幅≥9.9%”；三个条件在同一历史根上判断，不拆到不同日期。叠加小苹果核心形态：前5根（不含信号根）振幅≤15%、收盘突破前5根最高价、实体＞前5根平均实体2倍、前5根每根实体≤信号根实体0.6。剔除ST、*ST、688、8、9开头；<b>30开头的创业板股票正常参与选股</b>；不额外要求MA5＞MA60，也不复用放量大阳的上影＞2倍或涨幅＞4.5%门槛。全部按30分钟K线计算；定时机制与放量大阳相同：每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar，同票合并并保留两组明细。股票池沿用基本面严选池；未收盘信号可能变化，仅为形态筛选，不构成投资建议。</p>
+  <p id="fundFormulaFooter" class="fund-only"><b>资金选股 → 洗盘结束买点（fund-buy-wes-v1.0）：</b>输入只使用当日苹顶 V1.3 候选，不重新全市场选股。第一闸为腾讯当日逐笔：单笔成交金额≥100万元计大单；主动净额＝主动买额−主动卖额（亿元），大单净量按成交量（手）计。主动净额＞0且大单净量＞0为“真流入”；两者方向不一致为“分歧”；两者均不满足为“真流出”。只有“真流入”进入 WES。<b>WES 满分100：</b>①地量30分，最新完整交易日量/此前最多20日均量≤0.5、≤0.7、≤0.9分别得30、22、12分；②近40日最高到收盘回撤5%～20%得20分、20%～30%得12分、＜5%得6分、其余3分；③收盘守住平台上沿 edge 得15分，不低于 edge×0.97 得8分，否则0分；④阳线8分、实体/开盘价＜2%得4分、量低于前一日得3分，止跌项最多15分；⑤当日主动净额＞0得10分、＞−0.1亿元得5分，否则0分；大单净量＞0得10分、＞−500手得5分，否则0分。收盘＜edge×0.97 优先判“放弃·破位”，否则完整交易日跌幅＜−5%判“放弃·杀跌”；无否决时≥75为“买点·强”、60～74.99为“观察·接近”、其余为“等待·未到位”。盘中主体只用最新完整交易日，避免把半日量当地量；当日逐笔仅用于资金项。11:00后净量是原版“tail/尾盘”口径，实际包含11:00–11:30和下午，并非仅14:30后。逐笔性质由数据源按成交价格与挂单关系推定，非交易所L2委托号；结果仅为规则研究，不构成投资建议。</p>
 </footer>
 
 <script>/* ECharts 5.5.1 (Apache-2.0) 内联，离线可用，不依赖CDN */
@@ -696,8 +749,8 @@ const candSet = new Set(candSyms);
 /* 独立公式策略仓：最新 doc / map / 顺序 / 集合都不与苹顶混用。
    后续新增公式时增加一个同结构 store、选项卡和 renderer 即可。 */
 const STRATEGY_KEY = 'wb_stock_active_strategy_v1';
-const XPG_STRATEGIES = ['xpg30', 'xpg30plus'];
-const STRATEGY_ORDER = ['pingding', 'xpg30', 'xpg30plus'];
+const XPG_STRATEGIES = ['xpg30', 'xpg30plus', 'fundbuy'];
+const STRATEGY_ORDER = ['pingding', 'xpg30', 'xpg30plus', 'fundbuy'];
 let activeStrategy = (() => {
   const saved = lsGet(STRATEGY_KEY);
   return STRATEGY_ORDER.includes(saved) ? saved : 'pingding';
@@ -707,6 +760,8 @@ const strategyStore = {
           loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
   xpg30plus: {doc: null, map: Object.create(null), syms: [], set: new Set(),
               loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
+  fundbuy: {doc: null, map: Object.create(null), syms: [], set: new Set(),
+            loading: false, error: '', notFound: false, lastLoad: 0, waitingToday: false},
 };
 
 /* 手动删除候选：按“自然日 + 策略 + 股票”保存在本机。
@@ -756,6 +811,7 @@ function dismissedCount(name){
 }
 
 function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
+function isFundStrategy(name){ return name === 'fundbuy'; }
 function activeSyms(){
   return visibleCandidateSyms(activeStrategy);
 }
@@ -1501,6 +1557,10 @@ function updateDetailHeader(){
 function renderPgBar(){
   const bar = $('#pgBar');
   if (isXpgStrategy(activeStrategy)) {
+    if (isFundStrategy(activeStrategy)) {
+      renderFundPgBar();
+      return;
+    }
     const strategy = activeStrategy;
     const plus = strategy === 'xpg30plus';
     const st = strategyStore[strategy];
@@ -1601,7 +1661,7 @@ function candidateHideButton(sym, strategyName){
   btn.type = 'button';
   btn.className = 'hidebtn';
   btn.textContent = '×';
-  btn.title = '从今日' + (strategyName === 'pingding' ? '苹顶候选' : '30分钟候选') + '中隐藏；不影响自选';
+  btn.title = '从今日' + (strategyName === 'pingding' ? '苹顶候选' : (strategyName === 'fundbuy' ? '资金买点候选' : '30分钟候选')) + '中隐藏；不影响自选';
   btn.setAttribute('aria-label', '删除候选 ' + sym.slice(2));
   btn.addEventListener('click', ev => {
     ev.preventDefault();
@@ -1669,7 +1729,7 @@ function renderSide(){
   $('#importBtn').disabled = !left;
   $('#delSel').disabled = !(selected && watch.includes(selected));
   // 行情可能已在缓存里：重建 DOM 后立刻回填一次（已隐藏的候选不再重复请求）
-  watch.concat(pdSyms, visibleCandidateSyms('xpg30'), visibleCandidateSyms('xpg30plus')).forEach(updateSideItem);
+  watch.concat(pdSyms, ...XPG_STRATEGIES.flatMap(name => visibleCandidateSyms(name))).forEach(updateSideItem);
   renderXpgList();
   syncStrategyChrome();
 }
@@ -1800,7 +1860,8 @@ function importAllCandidates(){
   let added = 0;
   const syms = activeSyms();
   const strategyName = activeStrategy === 'xpg30plus' ? '30分钟共振'
-    : (activeStrategy === 'xpg30' ? '30分钟选股' : '苹顶选股');
+    : (activeStrategy === 'xpg30' ? '30分钟选股'
+      : (activeStrategy === 'fundbuy' ? '资金买点' : '苹顶选股'));
   syms.forEach(sym => {
     if (!watch.includes(sym) && watch.length < MAX) { watch.push(sym); added++; }
   });
@@ -1951,6 +2012,7 @@ function resetPanelForNewDay(){
     $('#freshBar').click();
     loadXpgCandidates(true, 'xpg30');
     loadXpgCandidates(true, 'xpg30plus');
+    loadXpgCandidates(true, 'fundbuy');
   }
 }
 
@@ -2950,8 +3012,10 @@ function xpgLeft(name){
 function syncStrategyChrome(){
   const isX = isXpgStrategy(activeStrategy);
   const isPlus = activeStrategy === 'xpg30plus';
+  const isFund = isFundStrategy(activeStrategy);
   document.body.classList.toggle('strategy-xpg', isX);
   document.body.classList.toggle('strategy-xpgplus', isPlus);
+  document.body.classList.toggle('strategy-fund', isFund);
   document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
     const on = btn.dataset.strategy === activeStrategy;
     btn.classList.toggle('on', on);
@@ -2969,32 +3033,38 @@ function syncStrategyChrome(){
     restoreBtn.hidden = hiddenNow === 0;
     restoreBtn.textContent = '恢复已删 (' + hiddenNow + ')';
     restoreBtn.title = '恢复当前策略（' +
-      (activeStrategy === 'pingding' ? '苹顶突破' : activeStrategy) + '）今天手动隐藏的候选';
+      (activeStrategy === 'pingding' ? '苹顶突破' : (activeStrategy === 'fundbuy' ? '资金买点' : activeStrategy)) + '）今天手动隐藏的候选';
   }
   $('#pdTabCount').textContent = pdVisible.length;
   XPG_STRATEGIES.forEach(name => {
     const st = xpgState(name);
-    const countEl = document.getElementById(name === 'xpg30plus' ? 'xpgPlusTabCount' : 'xpgTabCount');
+    const elementId = name === 'xpg30plus' ? 'xpgPlusTabCount' : (name === 'fundbuy' ? 'fundTabCount' : 'xpgTabCount');
+    const countEl = document.getElementById(elementId);
     if (countEl) countEl.textContent = st.doc ? visibleCandidateSyms(name).length : '--';
   });
   $('#xpgCount').textContent = xpgState(activeX).doc ? (xTotal + ' 只') : '--';
   $('#xpgCount').title = '未加入自选 ' + xLeft + ' 只';
-  $('#xpgHeadTitle').textContent = isPlus ? '30分钟共振' : '放量大阳突破';
-  $('#xpgHeadSmall').textContent = isPlus
-    ? '收盘前1分钟 · 当前+前根双bar · 分档涨幅影线 · RSI6/EMA28 · 250根平台'
-    : '收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头';
-  $('#xpgFreshBar').title = isPlus ? '点击刷新30分钟共振' : '点击刷新30分钟放量大阳';
+  $('#xpgHeadTitle').textContent = isFund ? '资金选股 → 洗盘买点' : (isPlus ? '30分钟共振' : '放量大阳突破');
+  $('#xpgHeadSmall').textContent = isFund
+    ? '苹顶候选 → 主动净额/100万大单验证 → 仅真流入做WES五维评分 · 盘中用最新完整日'
+    : (isPlus
+      ? '收盘前1分钟 · 当前+前根双bar · 分档涨幅影线 · RSI6/EMA28 · 250根平台'
+      : '收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头');
+  $('#xpgFreshBar').title = isFund ? '点击刷新资金买点结果' : (isPlus ? '点击刷新30分钟共振' : '点击刷新30分钟放量大阳');
   $('#pdTabCount').title = '当前显示 ' + pdVisible.length + ' 只，云端命中 ' + candSyms.length + ' 只，未加入自选 ' + pdLeft + ' 只' +
     (dismissedCount('pingding') ? '；本机已隐藏 ' + dismissedCount('pingding') + ' 只' : '');
   $('#xpgTabCount').title = '放量大阳：当前显示 ' + visibleCandidateSyms('xpg30').length + ' 只，云端命中 ' + xpgState('xpg30').syms.length + ' 只';
   $('#xpgPlusTabCount').title = '共振：当前显示 ' + visibleCandidateSyms('xpg30plus').length + ' 只，云端命中 ' + xpgState('xpg30plus').syms.length + ' 只';
+  $('#fundTabCount').title = '资金买点：当前显示 ' + visibleCandidateSyms('fundbuy').length + ' 只，云端苹顶候选 ' + xpgState('fundbuy').syms.length + ' 只';
   const left = isX ? xLeft : pdLeft;
   $('#candCount').textContent = pdLeft + ' 只';
   $('#importBtn').textContent = '全部加入自选 (' + left + ')';
   $('#importBtn').disabled = !left;
-  $('#candFootNote').textContent = isX
-    ? '点候选看30分钟/K线；「＋」加入自选，「×」仅在本机隐藏当天候选。每根bar收盘前1分钟同时选当前与前一根，同票合并。'
-    : '点一只先看三图；「＋」加入自选，「×」隐藏不符合形态的候选（仅本机当天，不删自选）。';
+  $('#candFootNote').textContent = isFund
+    ? '点候选看裸K与WES明细；「＋」加入自选，「×」仅在本机隐藏当天候选。资金逐笔为数据源推定方向，不构成投资建议。'
+    : (isX
+      ? '点候选看30分钟/K线；「＋」加入自选，「×」仅在本机隐藏当天候选。每根bar收盘前1分钟同时选当前与前一根，同票合并。'
+      : '点一只先看三图；「＋」加入自选，「×」隐藏不符合形态的候选（仅本机当天，不删自选）。');
   const empty = $('#empty');
   if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
   const allActiveHidden = rawCandidateSyms(activeStrategy).length > 0 &&
@@ -3003,13 +3073,191 @@ function syncStrategyChrome(){
     ? '当前策略的候选已全部从本机列表隐藏；点左侧“恢复已删”即可找回，云端原始选股结果未改变。'
     : (awaitingTodaySelection && !selected
       ? '今日尚未自动选择股票 —— 上一交易日候选已隐藏；我的自选和历史归档保留，可点击自选股查看，或等待今日选股结果。'
-      : (isX
-        ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
-        : empty.dataset.pingdingText));
+      : (isFund
+        ? '还没有自选股 —— 可在左侧资金验证列表里点「＋」；点候选本身可先看裸K、WES评分和盘口。'
+        : (isX
+          ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
+          : empty.dataset.pingdingText)));
+}
+let fundListFilter = 'all';
+function fundVerdictClass(v){
+  return v === '真流入' ? 'in' : (v === '分歧' ? 'div' : (v === '真流出' ? 'out' : 'err'));
+}
+function fundSignalClass(signal){
+  signal = String(signal || '');
+  if (signal.startsWith('买点')) return 'strong';
+  if (signal.startsWith('观察')) return 'watch';
+  if (signal.startsWith('放弃')) return 'veto';
+  return 'wait';
+}
+function fundSigned(v, digits=2, suffix=''){
+  const n = +v;
+  return Number.isFinite(n) ? (n > 0 ? '+' : '') + n.toFixed(digits) + suffix : '--';
+}
+function fundMatchesFilter(it){
+  const verdict = it && it.verdict;
+  const signal = String((it && it.signal) || '');
+  if (fundListFilter === 'qualified') return verdict === '真流入';
+  if (fundListFilter === 'watch') return signal.startsWith('买点') || signal.startsWith('观察');
+  if (fundListFilter === 'strong') return signal.startsWith('买点');
+  if (fundListFilter === 'error') return it && (it.dataStatus === 'error' || verdict === '数据缺失');
+  return true;
+}
+function renderFundFresh(st, main, sub){
+  if (st.waitingToday) {
+    main.textContent = st.loading ? '正在检查今日资金验证…' : '今日尚未发布资金买点';
+    sub.textContent = '上一交易日结果已隐藏；请先运行当日苹顶候选的资金验证';
+    return;
+  }
+  if (st.loading && !st.doc) {
+    main.textContent = '正在读取资金验证与WES评分…';
+    sub.textContent = '独立数据仓，不回退苹顶或30分钟候选';
+    return;
+  }
+  if (!st.doc) {
+    main.textContent = st.error ? '资金买点读取失败，暂无上一版数据' : (st.notFound ? '等待首次资金验证' : '暂无已发布结果');
+    sub.textContent = st.error ? st.error.slice(0, 100) : '数据源为当日苹顶候选 → 腾讯逐笔 → WES；不会混用其他策略';
+    return;
+  }
+  const d = st.doc;
+  const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const stale = d.staleSession || (d.date && d.date !== today);
+  const vc = d.verdictCounts || {};
+  const sc = d.signalCounts || {};
+  const parts = [];
+  Object.keys(sc).forEach(k => parts.push(k + ' ' + sc[k]));
+  const refDays = Object.keys(d.refDays || {});
+  main.innerHTML = '<span class="fbdot" style="' + (stale ? 'background:#f59e0b' : 'background:#059669') + '"></span>' +
+    '资金验证 ' + xEsc(d.scan || (d.ts || '').slice(11) || '--') +
+    ' · 覆盖 <b>' + xEsc(d.fundOk == null ? '--' : d.fundOk) + '/' + xEsc(d.sourceCount == null ? d.count : d.sourceCount) + '</b>' +
+    ' · 真流入 <b>' + xEsc(d.qualifiedCount == null ? (vc['真流入'] || 0) : d.qualifiedCount) + '</b>' +
+    (st.loading ? ' · 刷新中…' : '');
+  sub.textContent = '源苹顶 ' + ((d.source && (d.source.sourceTs || d.source.sourceScan)) || '--') +
+    ' · WES参考日 ' + (refDays.join('/') || '--') +
+    (parts.length ? ' · ' + parts.join(' / ') : ' · 暂无WES评分') +
+    (st.error ? ' · 本次刷新失败，保留上一版' : '');
+}
+function renderFundList(st, cl){
+  const allSyms = st.syms;
+  const visibleSyms = visibleCandidateSyms('fundbuy');
+  const syms = visibleSyms.filter(sym => fundMatchesFilter(st.map[sym]));
+  const oldScroll = cl.scrollTop || 0;
+  cl.innerHTML = '';
+  const filterEl = $('#fundFilter');
+  if (filterEl) filterEl.value = fundListFilter;
+  if (!syms.length) {
+    let msg = '暂无资金验证结果';
+    if (!visibleSyms.length && allSyms.length) {
+      msg = '本批候选已在本机隐藏<br><span style="font-size:10px">点下方“恢复已删”可找回，云端结果未改变</span>';
+    } else if (visibleSyms.length && fundListFilter !== 'all') {
+      msg = '当前筛选下没有候选<br><span style="font-size:10px">可把“列表筛选”切回全部资金验证</span>';
+    } else if (st.waitingToday) {
+      msg = st.loading ? '正在检查今日资金验证…' : '今日尚无资金买点结果<br><span style="font-size:10px">上一交易日结果已隐藏</span>';
+    } else if (st.loading && !st.doc) {
+      msg = '正在读取资金验证…';
+    } else if (!st.doc && st.error) {
+      msg = '读取失败<br>' + xEsc(st.error.slice(0, 70));
+    } else if (!st.doc) {
+      msg = '等待首次资金验证<br><span style="font-size:10px">不会显示其他策略候选</span>';
+    }
+    cl.innerHTML = '<div class="xpg-none">' + msg + '</div>';
+    renderFundFresh(st, $('#xpgFbMain'), $('#xpgFbSub'));
+    return;
+  }
+  syms.forEach(sym => {
+    const it = st.map[sym] || {};
+    const inWatch = watch.includes(sym);
+    const q = qCache[sym];
+    const verdict = it.verdict || '数据缺失';
+    const signal = it.wesEligible && it.signal ? it.signal : '';
+    const net = +it.net_amt;
+    const big = +it.big_net;
+    const netCls = Number.isFinite(net) && net > 0 ? 'pos' : 'neg';
+    const title = it.reason || it.error || ('逐笔 ' + (it.ticks || 0) + ' 笔；11:00后净量 ' + (it.tail_net == null ? '--' : it.tail_net + '手'));
+    const el = document.createElement('div');
+    el.className = 'witem candidate-row ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
+    el.dataset.sym = sym;
+    el.title = title;
+    const body =
+      '<div class="wl1"><span class="wname">' + xEsc((q && q.name) || it.name || sym.slice(2)) + '</span>' +
+        '<span class="wpct flat">--</span></div>' +
+      '<div class="wl2"><span class="wcode">' + sym.slice(2) + '</span>' +
+        '<span class="fund-badge ' + fundVerdictClass(verdict) + '">' + xEsc(verdict) + '</span>' +
+        '<span class="wpx flat">' + xpgNum(q ? q.price : (it.last != null ? it.last : it.sourcePrice)) + '</span></div>' +
+      '<div class="xpg-sub">' +
+        (signal ? '<span class="fund-signal ' + fundSignalClass(signal) + '">' + xEsc(signal) + '</span>' : '') +
+        '<span>净额 <b class="fund-net ' + netCls + '">' + fundSigned(it.net_amt, 3, '亿') + '</b></span>' +
+        '<span>大单 <b class="fund-net ' + (big > 0 ? 'pos' : 'neg') + '">' + (Number.isFinite(big) ? (big > 0 ? '+' : '') + Math.round(big) + '手' : '--') + '</b></span>' +
+        (it.score != null ? '<span>WES <b class="fund-score">' + xpgNum(it.score, 0) + '</b></span>' : '') +
+        (it.vol_ratio != null ? '<span>量比 ' + xpgNum(it.vol_ratio) + '</span>' : '') +
+        (it.depth != null ? '<span>回撤 ' + xpgNum(it.depth, 1) + '%</span>' : '') +
+      '</div>';
+    if (inWatch) {
+      el.innerHTML = '<div class="wmain">' + body + '</div>';
+      el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
+    } else {
+      el.innerHTML = '<div class="wmain">' + body + '</div><button class="addbtn" title="加入自选">＋</button>';
+      el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
+      el.querySelector('.addbtn').addEventListener('click', ev => {
+        ev.stopPropagation();
+        addToWatch(sym);
+      });
+    }
+    el.appendChild(candidateHideButton(sym, 'fundbuy'));
+    cl.appendChild(el);
+    updateSideItem(sym);
+  });
+  cl.scrollTop = oldScroll;
+  renderFundFresh(st, $('#xpgFbMain'), $('#xpgFbSub'));
+}
+function renderFundPgBar(){
+  const bar = $('#pgBar');
+  const st = strategyStore.fundbuy;
+  const it = selected && st.map[selected];
+  if (!it) { bar.style.display = 'none'; bar.innerHTML = ''; bar.className = 'pgbar'; return; }
+  const verdict = it.verdict || '数据缺失';
+  const net = fundSigned(it.net_amt, 3, '亿');
+  const big = it.big_net == null ? '--' : ((+it.big_net > 0 ? '+' : '') + Math.round(+it.big_net) + '手');
+  const addBtn = watch.includes(selected) ? '' :
+    '<button id="pgAdd" style="margin-left:auto;height:24px;padding:0 10px;font-size:12px;border-radius:6px;border:1px solid #059669;background:#059669;color:#fff">＋ 加入自选</button>';
+  let scoreHtml = '';
+  if (it.wesEligible && it.detail) {
+    const max = {'地量':30, '回踩':20, '守位':15, '止跌':15, '资金':20};
+    scoreHtml = Object.keys(max).map(k => {
+      const v = +(it.detail[k] || 0);
+      return '<span class="wes-dim' + (v === 0 ? ' zero' : '') + '">' + k + ' <b>' + v + '/' + max[k] + '</b></span>';
+    }).join('');
+  }
+  const wesHtml = it.wesEligible ?
+    '<span class="fund-signal ' + fundSignalClass(it.signal) + '">' + xEsc(it.signal || '--') + '</span>' +
+    '<span>WES <b class="fund-score">' + xpgNum(it.score, 0) + '</b></span>' +
+    '<span>参考日 <b>' + xEsc(it.refDay || '--') + '</b></span>' +
+    '<span>参考收盘 <b>' + xpgNum(it.refClose) + '</b>（' + fundSigned(it.refChg, 2, '%') + '）</span>' +
+    '<span>量比 <b>' + xpgNum(it.vol_ratio) + '</b></span>' +
+    '<span>40日回撤 <b>' + xpgNum(it.depth, 1) + '%</b></span>' +
+    '<span>edge <b>' + xpgNum(it.edge) + '</b></span>' :
+    '<span>' + (it.dataStatus === 'error' ? '逐笔数据缺失，未进入WES' : '未进入WES（仅真流入检测）') + '</span>';
+  bar.className = 'pgbar fundbuy';
+  bar.style.display = 'flex';
+  bar.title = it.reason || it.error || '';
+  bar.innerHTML =
+    '<span class="tag">资金买点 WES</span>' +
+    '<b class="fund-badge ' + fundVerdictClass(verdict) + '">' + xEsc(verdict) + '</b>' +
+    '<span>主动净额 <b>' + net + '</b></span>' +
+    '<span>大单净量 <b>' + big + '</b></span>' +
+    '<span>主买占比 ' + xpgNum(it.buy_ratio, 1) + '%</span>' +
+    '<span>11:00后净量 ' + (it.tail_net == null ? '--' : xpgNum(it.tail_net, 0) + '手') + '</span>' +
+    '<span>逐笔 ' + xpgNum(it.ticks, 0) + '笔' + (it.lastTick ? ' · 至' + xEsc(it.lastTick) : '') + '</span>' +
+    wesHtml + scoreHtml +
+    (it.error ? '<span style="color:#b91c1c">' + xEsc(String(it.error).slice(0, 100)) + '</span>' : '') +
+    addBtn;
+  const add = bar.querySelector('#pgAdd');
+  if (add) add.addEventListener('click', () => addToWatch(selected));
 }
 function renderXpgFresh(){
   const st = xpgState(), main = $('#xpgFbMain'), sub = $('#xpgFbSub');
   if (!main || !sub) return;
+  if (isFundStrategy(activeStrategy)) { renderFundFresh(st, main, sub); return; }
   if (st.waitingToday) {
     main.textContent = st.loading ? '正在检查今日选股…' : '今日尚未发布候选';
     sub.textContent = '上一交易日结果已在晨间隐藏；我的自选和历史归档保留，等今天扫描发布后自动显示';
@@ -3059,6 +3307,7 @@ function renderXpgList(){
   if (!cl) return;
   const st = xpgState();
   const strategyName = activeStrategy;
+  if (isFundStrategy(strategyName)) { renderFundList(st, cl); return; }
   const plus = strategyName === 'xpg30plus';
   const allSyms = st.syms;
   const syms = visibleCandidateSyms(strategyName);
@@ -3218,6 +3467,10 @@ document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
 });
 $('#xpgFreshBar').addEventListener('click', () => loadXpgCandidates(true));
 $('#refreshBtn').addEventListener('click', () => loadXpgCandidates(true));
+$('#fundFilter').addEventListener('change', ev => {
+  fundListFilter = ev.target.value;
+  if (activeStrategy === 'fundbuy') renderXpgList();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && isXpgStrategy(activeStrategy) && Date.now() - xpgState().lastLoad > 60000) {
     loadXpgCandidates(true);
@@ -3230,11 +3483,13 @@ setInterval(() => {
 }, 60000);
 window.__xpg30 = {refresh: () => loadXpgCandidates(true, 'xpg30'), state: () => xpgState('xpg30')};
 window.__xpg30plus = {refresh: () => loadXpgCandidates(true, 'xpg30plus'), state: () => xpgState('xpg30plus')};
+window.__fundbuy = {refresh: () => loadXpgCandidates(true, 'fundbuy'), state: () => xpgState('fundbuy')};
 syncStrategyChrome();
 
 boot();
 loadXpgCandidates(false, 'xpg30');
 loadXpgCandidates(false, 'xpg30plus');
+loadXpgCandidates(false, 'fundbuy');
 })();
 </script>
 <script data-cf-analytics="v1">(function(){try{if(navigator.doNotTrack==="1")return;var ev="view";var p=location.pathname.replace(/[?#].*$/,"")||"/";var r=document.referrer;var send=function(){var b=new Blob([JSON.stringify({p:p,r:r,e:ev})],{type:"application/json"});if(navigator.sendBeacon){navigator.sendBeacon("/api/track",b);}else{fetch("/api/track",{method:"POST",body:b,keepalive:true,mode:"cors"}).catch(function(){});}};send();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var href=a.getAttribute("href")||"";if(/^https?:\/\//i.test(href)&&href.indexOf("comprimefotos.com")<0){ev="outbound";send();ev="view";}},true);}catch(e){}})();</script>

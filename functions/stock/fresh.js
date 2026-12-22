@@ -8,7 +8,12 @@ const BASE = {
   'Access-Control-Allow-Origin': '*',
   'Cache-Control': 'public, max-age=120',
 };
-const STRATEGIES = new Set(['pingding', 'xpg30']);
+const STRATEGIES = new Set(['pingding', 'xpg30', 'xpg30plus']);
+const HISTORY_BASE = {
+  pingding: 'stock',
+  xpg30: 'stock/xpg30',
+  xpg30plus: 'stock/xpg30plus',
+};
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: BASE });
@@ -34,9 +39,7 @@ export async function onRequestGet(ctx) {
   if (hit) return new Response(hit.body, { status: 200, headers: BASE });
 
   try {
-    const prefix = strategy === 'xpg30'
-      ? `stock/xpg30/history/${date}/`
-      : `stock/history/${date}/`;
+    const prefix = `${HISTORY_BASE[strategy]}/history/${date}/`;
     const listed = await r2.list({ prefix, limit: 1000 });
     const keys = (listed.objects || [])
       .map((o) => o.key.slice(prefix.length).replace('.json', ''))

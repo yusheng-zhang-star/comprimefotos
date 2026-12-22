@@ -5,11 +5,11 @@
 // 触发：POST /stock/prune（GET 只返回当前用量，不删任何东西，方便看账）
 // 上限：环境变量 R2_MAX_BYTES，默认 200MB；R2_MIN_KEEP 默认 30（最近 30 个文件永不删）
 //
-// 保护对象：苹顶/xpg30 最新结果、stock/flow/<今天>.json、stock/pool/latest.json
+// 保护对象：苹顶/xpg30/xpg30plus 最新结果、stock/flow/<今天>.json、stock/pool/latest.json
 // 排序依据：键名的字典序即时间序（history 是 YYYY-MM-DD/HHMM，flow 是 YYYY-MM-DD）。
 
-const PREFIXES = ['stock/history/', 'stock/xpg30/history/', 'stock/flow/', 'stock/pool/'];
-const PROTECT = ['stock/candidates.json', 'stock/xpg30/candidates.json'];
+const PREFIXES = ['stock/history/', 'stock/xpg30/history/', 'stock/xpg30plus/history/', 'stock/flow/', 'stock/pool/'];
+const PROTECT = ['stock/candidates.json', 'stock/xpg30/candidates.json', 'stock/xpg30plus/candidates.json'];
 const DEFAULT_MAX = 200 * 1024 * 1024;
 const DEFAULT_MIN_KEEP = 30;
 
@@ -25,7 +25,7 @@ const out = (status, obj) => new Response(JSON.stringify(obj), { status, headers
 
 // 键名 → 可比较的时间串：history 到分钟，flow 记当天收盘，pool 视为最新
 function sortKey(k) {
-  let m = /^stock\/(?:xpg30\/)?history\/(\d{4}-\d{2}-\d{2})\/(\d{4})\.json$/.exec(k);
+  let m = /^stock\/(?:(?:xpg30|xpg30plus)\/)?history\/(\d{4}-\d{2}-\d{2})\/(\d{4})\.json$/.exec(k);
   if (m) return m[1] + m[2];
   m = /^stock\/flow\/(\d{4}-\d{2}-\d{2})\.json$/.exec(k);
   if (m) return m[1] + '2359';

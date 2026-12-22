@@ -5,8 +5,13 @@
 // 白名单与 publish.js 对应；只读、no-store，不存在的键直接 404。
 
 const PINGDING_KEY_RE = /^(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json)$/;
-const XPG30_KEY_RE = /^xpg30\/(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
-const STRATEGIES = new Set(['pingding', 'xpg30']);
+const XPG30_KEY_RE = /^(?:xpg30|xpg30plus)\/(candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
+const STRATEGIES = new Set(['pingding', 'xpg30', 'xpg30plus']);
+const HISTORY_BASE = {
+  pingding: 'stock',
+  xpg30: 'stock/xpg30',
+  xpg30plus: 'stock/xpg30plus',
+};
 
 const BASE = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -41,9 +46,7 @@ export async function onRequest(context) {
     if (!r2l || typeof r2l.list !== 'function') {
       return new Response(JSON.stringify({ ok: false, error: 'STOCK_R2 missing' }), { status: 500, headers: BASE });
     }
-    const prefix = strategy === 'xpg30'
-      ? `stock/xpg30/history/${listDate}/`
-      : `stock/history/${listDate}/`;
+    const prefix = `${HISTORY_BASE[strategy]}/history/${listDate}/`;
     const listed = await r2l.list({ prefix, limit: 1000 });
     const keys = (listed.objects || [])
       .map(o => o.key.slice(prefix.length).replace('.json', ''))

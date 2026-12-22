@@ -2,12 +2,14 @@
 // 最新候选读取入口。
 //   默认 /stock/candidates.json                         → 苹顶突破（原数据键不变）
 //   /stock/candidates.json?strategy=xpg30               → 30分钟放量大阳（独立键）
-// 两者互不回退、互不覆盖；苹顶在 R2/KV 都没有数据时仍回落静态文件。
+//   /stock/candidates.json?strategy=xpg30plus           → 30分钟共振（独立键）
+// 各策略互不回退、互不覆盖；苹顶在 R2/KV 都没有数据时仍回落静态文件。
 
 const DEFAULT_KEY = 'stock:candidates';
 const STRATEGIES = {
   pingding: { r2: 'stock/candidates.json', kv: true, staticFallback: true },
   xpg30: { r2: 'stock/xpg30/candidates.json', kv: false, staticFallback: false },
+  xpg30plus: { r2: 'stock/xpg30plus/candidates.json', kv: false, staticFallback: false },
 };
 
 const BASE_HEADERS = {

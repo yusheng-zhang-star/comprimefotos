@@ -1,12 +1,17 @@
 // Cloudflare Pages Function —— /stock/publish
 // 云端选股脚本把数据 PUT 到这里，由本函数写入 R2（STOCK_R2 绑定）。
 // 鉴权：请求头 x-write-token 必须等于 Pages 环境变量 STOCK_PUBLISH_TOKEN。
-// 白名单同时容纳苹顶和 xpg30，但两类最新结果、归档路径完全隔离。
+// 白名单同时容纳苹顶、xpg30 和 xpg30plus，但各策略最新结果、归档路径完全隔离。
 
 const DEFAULT_KEY = 'stock/candidates.json';
 const XPG30_KEY = 'stock/xpg30/candidates.json';
-const KEY_RE = /^stock\/(?:candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json|xpg30\/candidates\.json|xpg30\/history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
-const LATEST_KEYS = new Set([DEFAULT_KEY, XPG30_KEY]);
+const XPG30PLUS_KEY = 'stock/xpg30plus/candidates.json';
+const KEY_RE = /^stock\/(?:candidates\.json|history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json|flow\/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json|pool\/latest\.json|(?:xpg30|xpg30plus)\/candidates\.json|(?:xpg30|xpg30plus)\/history\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9]{4}\.json)$/;
+const LATEST_KEYS = new Set([DEFAULT_KEY, XPG30_KEY, XPG30PLUS_KEY]);
+const XPG_STRATEGY_BY_KEY = {
+  [XPG30_KEY]: 'xpg30',
+  [XPG30PLUS_KEY]: 'xpg30plus',
+};
 const MAX_BYTES = 2_000_000;
 
 const CORS = {
@@ -65,8 +70,9 @@ export async function onRequest(context) {
   if (LATEST_KEYS.has(key) && (typeof doc.ts !== 'string' || !Array.isArray(doc.items))) {
     return jsonResp(400, { ok: false, error: 'candidates payload needs ts(string) + items(array)' });
   }
-  if (key === XPG30_KEY && doc.strategy !== 'xpg30') {
-    return jsonResp(400, { ok: false, error: 'xpg30 payload requires strategy=xpg30' });
+  const expectedStrategy = XPG_STRATEGY_BY_KEY[key];
+  if (expectedStrategy && doc.strategy !== expectedStrategy) {
+    return jsonResp(400, { ok: false, error: `${expectedStrategy} payload requires strategy=${expectedStrategy}` });
   }
 
   try {

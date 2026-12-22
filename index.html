@@ -347,15 +347,17 @@ html[data-theme="D"] #side .cnt,
 html[data-theme="D"] #side .note,
 html[data-theme="D"] #side small{color:#a9b6ae!important}
 
-/* ---- 选股公式选项卡：苹顶与 xpg30 数据/状态完全分开 ---- */
-#strategyTabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 8px 7px;border-top:1px solid #eef2f6;border-bottom:1px solid #e5e7eb;background:#f8fafc}
-.strategy-tab{height:30px;padding:0 5px;border:1px solid #dbe2ea;border-radius:7px;background:#fff;color:#52606d;font-size:11.5px;line-height:28px;white-space:nowrap}
+/* ---- 选股公式选项卡：苹顶、xpg30、xpg30plus 数据/状态完全分开 ---- */
+#strategyTabs{display:grid;grid-template-columns:.9fr 1fr 1fr;gap:4px;padding:8px 8px 7px;border-top:1px solid #eef2f6;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+.strategy-tab{min-width:0;height:30px;padding:0 4px;border:1px solid #dbe2ea;border-radius:7px;background:#fff;color:#52606d;font-size:11px;line-height:28px;white-space:nowrap}
 .strategy-tab:hover{background:#eef2f7}
-.strategy-tab em{font-style:normal;font-variant-numeric:tabular-nums;margin-left:3px;padding:0 4px;border-radius:5px;background:#eef2f7;color:#64748b;font-size:10px}
+.strategy-tab em{font-style:normal;font-variant-numeric:tabular-nums;margin-left:2px;padding:0 3px;border-radius:5px;background:#eef2f7;color:#64748b;font-size:9.5px}
 .strategy-tab[data-strategy="pingding"].on{background:#fff7ed;border-color:#fb923c;color:#c2410c;font-weight:700}
 .strategy-tab[data-strategy="pingding"].on em{background:#ffedd5;color:#c2410c}
 .strategy-tab[data-strategy="xpg30"].on{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8;font-weight:700}
 .strategy-tab[data-strategy="xpg30"].on em{background:#dbeafe;color:#1d4ed8}
+.strategy-tab[data-strategy="xpg30plus"].on{background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9;font-weight:700}
+.strategy-tab[data-strategy="xpg30plus"].on em{background:#ede9fe;color:#6d28d9}
 .xpg-only{display:none}
 body.strategy-xpg .xpg-only{display:block}
 body.strategy-xpg .pingding-only{display:none!important}
@@ -366,6 +368,11 @@ body.strategy-xpg #enhSnapBar,
 body.strategy-xpg #enhFund{display:none!important}
 .pgbar.xpg{background:#eff6ff;border-bottom-color:#dbeafe;color:#1e40af}
 .pgbar.xpg .tag{background:#2563eb}
+.pgbar.xpgplus{background:#f5f3ff;border-bottom-color:#ddd6fe;color:#5b21b6}
+.pgbar.xpgplus .tag{background:#7c3aed}
+body.strategy-xpgplus .xpg-head{background:#f5f3ff}
+body.strategy-xpgplus #xpgHead b{color:#6d28d9}
+body.strategy-xpgplus #xpgHead em{background:#ede9fe;color:#6d28d9}
 .xpg-head{padding:8px 10px 6px;border-top:1px solid #e5e7eb;background:#f5f9ff}
 body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .xpg-head b{font-size:12px;color:#1e40af}
@@ -380,7 +387,10 @@ body.strategy-xpg .xpg-head{display:flex;align-items:baseline;gap:6px;flex-wrap:
 .pgbar.xpg .xpg-detail-signal{padding:2px 6px;border-radius:5px;background:rgba(37,99,235,.07);white-space:normal}
 html[data-theme="D"] .pgbar.xpg .xpg-detail-signal{background:rgba(147,197,253,.10)}
 .xpg-none{font-size:11px;color:var(--tsub,#9ca3af);text-align:center;padding:14px 8px;line-height:1.7}
-#xpgFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
+#xpgFormulaFooter,#xpgPlusFormulaFooter{margin:4px 0 0;padding-top:6px;border-top:1px dashed #d1d5db}
+.xpg30-only,.xpgplus-only{display:none}
+body.strategy-xpg:not(.strategy-xpgplus) .xpg30-only{display:block}
+body.strategy-xpgplus .xpgplus-only{display:block}
 @media (min-width:1101px){
   body.strategy-xpg #xpgList{flex:1 1 0;max-height:none;min-height:150px;overflow:auto}
 }
@@ -402,7 +412,9 @@ html[data-theme] .strategy-tab:not(.on){background:var(--tsurf)!important;border
 html[data-theme] .strategy-tab.on{color:#fff!important}
 html[data-theme] .strategy-tab[data-strategy="pingding"].on{background:#c2410c!important;border-color:#c2410c!important}
 html[data-theme] .strategy-tab[data-strategy="xpg30"].on{background:#2563eb!important;border-color:#2563eb!important}
+html[data-theme] .strategy-tab[data-strategy="xpg30plus"].on{background:#7c3aed!important;border-color:#7c3aed!important}
 html[data-theme="D"] #xpgHead b{color:#93c5fd!important}
+html[data-theme="D"] body.strategy-xpgplus #xpgHead b{color:#c4b5fd!important}
 html[data-theme="D"] #xpgList .witem{background:var(--tsoft)!important;color:var(--tfg)!important}
 html[data-theme="D"] #xpgList .witem.sel{background:#26374a!important}
 html[data-theme] .strategy-tab em{background:rgba(100,116,139,.16)!important;color:inherit!important}
@@ -440,8 +452,9 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
       <span>点列表选中，右侧只显示这一只的 30分 / 日线 / 周线</span>
     </div>
     <div id="strategyTabs" role="tablist" aria-label="选股公式">
-      <button type="button" class="strategy-tab on" data-strategy="pingding" role="tab" aria-selected="true" aria-controls="candList">苹顶突破<em id="pdTabCount">0</em></button>
-      <button type="button" class="strategy-tab" data-strategy="xpg30" role="tab" aria-selected="false" aria-controls="xpgList">30分钟选股<em id="xpgTabCount">--</em></button>
+      <button type="button" class="strategy-tab on" data-strategy="pingding" role="tab" aria-selected="true" aria-controls="candList" title="苹顶突破 V1.3">苹顶突破<em id="pdTabCount">0</em></button>
+      <button type="button" class="strategy-tab" data-strategy="xpg30" role="tab" aria-selected="false" aria-controls="xpgList" title="30分钟放量大阳突破">放量大阳<em id="xpgTabCount">--</em></button>
+      <button type="button" class="strategy-tab" data-strategy="xpg30plus" role="tab" aria-selected="false" aria-controls="xpgList" title="30分钟共振：2号过滤 + 小苹果核心形态">30分共振<em id="xpgPlusTabCount">--</em></button>
     </div>
     <h3 class="cand-h pingding-only" id="pgHead">苹顶选股<em>待选</em><span id="candCount">0 只</span></h3>
     <div id="freshBar" class="freshbar pingding-only" title="点击立即刷新">
@@ -450,8 +463,8 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
     </div>
     <div class="wlist pingding-only" id="candList" role="tabpanel"></div>
     <div class="xpg-head xpg-only" id="xpgHead">
-      <b>放量大阳突破</b><em id="xpgCount">0 只</em>
-      <small>收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头</small>
+      <b id="xpgHeadTitle">放量大阳突破</b><em id="xpgCount">0 只</em>
+      <small id="xpgHeadSmall">收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头</small>
     </div>
     <div id="xpgFreshBar" class="freshbar xpg-only" title="点击刷新30分钟选股">
       <span id="xpgFbMain">等待首次扫描…</span>
@@ -527,7 +540,8 @@ html[data-theme="D"] .xpg-sub b{color:#9cc2ff}
   下方分时图为当日 9:30–11:30 / 13:00–15:00 每分钟收盘价与均价（累计成交额/累计成交量），蓝线为价格、黄线为均价、虚线为昨收；开盘前或休市时显示最近一个交易日的分时。五档盘口为买一~买五 / 卖一~卖五的申报价与申报量（手），外盘/内盘为当日主动买/主动卖累计手数。逐笔成交显示最近 20 笔（时间、成交价、手数、金额、主动买卖方向，价格红色=主动买、绿色=主动卖、灰色=中性盘），可上下滑动查看。
   30 分钟 K 线为不复权，日线 / 周线为前复权。默认根数：30 分钟 60 根（约 8 个交易日）、日线 120 根（约半年）、周线 100 根（约 2 年），可用每张图下方按钮或滚轮/拖动调整。
   自选列表不限 9 只（上限 200 只）：页面同一时刻只画<b>选中那一只</b>的三张图，所以列表可以放很多只；切换股票时另外两只不会占资源。「苹顶突破 V1.3」选股结果只放在左侧<b>待选区</b>，点「＋」才加入自选（不会自动塞进你的自选）；待选区里的股票也可以直接点开看三张图。本面板只做形态研判，不构成投资建议。
-  <p id="xpgFormulaFooter" class="xpg-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含信号根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；信号根为阳线且收盘突破前5根最高价；信号根实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤信号根实体的0.6；信号根收盘/上一根收盘＞1.045（该根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；定时在每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar（9:59、10:29、10:59、11:29、13:29、13:59、14:29、14:59），同一股票两根都命中只显示一只，但保留两组信号明细；10:00当前bar的前一根是上一交易日15:00 bar，13:30当前bar的前一根是11:30 bar。未收盘信号随后可能变化；不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
+  <p id="xpgFormulaFooter" class="xpg30-only"><b>30分钟放量大阳口径（xpg30-v1）：</b>前5根（不含信号根）最高价与最低价之差 ÷ 6根前收盘 ×100 ≤15；信号根为阳线且收盘突破前5根最高价；信号根实体＞前5根平均实体的2倍；上影为0或实体/上影＞2；前5根每根实体均≤信号根实体的0.6；信号根收盘/上一根收盘＞1.045（该根30分钟涨幅＞4.5%，非日线涨幅）；MA5＞MA60＞MA250；剔除ST、*ST和688。全部按30分钟K线计算，MA250为250根30分钟线；定时在每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar（9:59、10:29、10:59、11:29、13:29、13:59、14:29、14:59），同一股票两根都命中只显示一只，但保留两组信号明细；10:00当前bar的前一根是上一交易日15:00 bar，13:30当前bar的前一根是11:30 bar。未收盘信号随后可能变化；不含“近7根曾出现”，不叠加苹顶平台、回撤、质量分或价格条件。行情为腾讯不复权30分钟K线，股票池沿用基本面严选池；信号仅为形态筛选，不构成投资建议。</p>
+  <p id="xpgPlusFormulaFooter" class="xpgplus-only"><b>30分钟共振口径（xpg30plus-v1）：</b>信号根为阳线，且满足任一涨幅—影线档位：3%＜ZF≤3.7%时上影/实体＜0.2；3.7%＜ZF≤4.5%时＜0.35；4.5%＜ZF≤5%时＜0.5；前三档均要求下影/实体≤0.5。ZF＞5%时要求上影/实体＜0.8，<b>此档不额外限制下影</b>。另需RSI6＞50、收盘＞MA250、收盘＞EMA28且（收盘−EMA28）/实体≥0.5。历史平台：最近250根内存在平盘，并至少有一根同时满足“该根平盘、截至该根的8根内平盘≥3次、该根相对前1～7根中任一收盘价涨幅≥9.9%”；三个条件在同一历史根上判断，不拆到不同日期。叠加小苹果核心形态：前5根（不含信号根）振幅≤15%、收盘突破前5根最高价、实体＞前5根平均实体2倍、前5根每根实体≤信号根实体0.6。剔除ST、*ST、688、30、8、9开头；不额外要求MA5＞MA60，也不复用放量大阳的上影＞2倍或涨幅＞4.5%门槛。全部按30分钟K线计算；定时机制与放量大阳相同：每根bar收盘前1分钟同时判断当前未收盘bar和前一根实际交易bar，同票合并并保留两组明细。股票池沿用基本面严选池；未收盘信号可能变化，仅为形态筛选，不构成投资建议。</p>
 </footer>
 
 <script>/* ECharts 5.5.1 (Apache-2.0) 内联，离线可用，不依赖CDN */
@@ -641,11 +655,19 @@ const candSet = new Set(candSyms);
 /* 独立公式策略仓：最新 doc / map / 顺序 / 集合都不与苹顶混用。
    后续新增公式时增加一个同结构 store、选项卡和 renderer 即可。 */
 const STRATEGY_KEY = 'wb_stock_active_strategy_v1';
-let activeStrategy = lsGet(STRATEGY_KEY) === 'xpg30' ? 'xpg30' : 'pingding';
+const XPG_STRATEGIES = ['xpg30', 'xpg30plus'];
+const STRATEGY_ORDER = ['pingding', 'xpg30', 'xpg30plus'];
+let activeStrategy = (() => {
+  const saved = lsGet(STRATEGY_KEY);
+  return STRATEGY_ORDER.includes(saved) ? saved : 'pingding';
+})();
 const strategyStore = {
   xpg30: {doc: null, map: Object.create(null), syms: [], set: new Set(),
           loading: false, error: '', notFound: false, lastLoad: 0},
+  xpg30plus: {doc: null, map: Object.create(null), syms: [], set: new Set(),
+              loading: false, error: '', notFound: false, lastLoad: 0},
 };
+function isXpgStrategy(name){ return XPG_STRATEGIES.includes(name); }
 function activeSyms(){
   if (activeStrategy === 'pingding') return candSyms;
   const st = strategyStore[activeStrategy];
@@ -1410,11 +1432,14 @@ function updateDetailHeader(){
 
 function renderPgBar(){
   const bar = $('#pgBar');
-  if (activeStrategy === 'xpg30') {
-    const pg = selected && strategyStore.xpg30.map[selected];
+  if (isXpgStrategy(activeStrategy)) {
+    const strategy = activeStrategy;
+    const plus = strategy === 'xpg30plus';
+    const st = strategyStore[strategy];
+    const pg = selected && st.map[selected];
     if (!pg) { bar.style.display = 'none'; bar.innerHTML = ''; bar.className = 'pgbar'; return; }
     const n = (v, d=2) => Number.isFinite(+v) ? (+v).toFixed(d) : '--';
-    const xdoc = strategyStore.xpg30.doc;
+    const xdoc = st.doc;
     const xForming = !!(xdoc && xdoc.barStatus === 'forming' &&
       (!pg.bar || String(pg.bar) === String(xdoc.bar)));
     const xSigs = Array.isArray(pg.signals) && pg.signals.length ? pg.signals : null;
@@ -1428,12 +1453,19 @@ function renderPgBar(){
         const forming = s.barStatus === 'forming';
         const state = forming ? '未收盘' : '已收盘';
         const bt = String(s.bar_time || s.bar || '--');
-        const title = '前5振幅 ' + n(s.amp15) + '%；前5高 ' + n(s.edge) +
-          '；MA5/60/250 ' + n(s.ma5) + '/' + n(s.ma60) + '/' + n(s.ma250);
+        const title = plus
+          ? 'RSI6 ' + n(s.rsi6) + '；EMA28 ' + n(s.expma28) + '；MA250 ' + n(s.ma250) +
+            '；目标平台事件 ' + n(s.targetFlatCount, 0) + ' 次；前5振幅 ' + n(s.amp15) + '%'
+          : '前5振幅 ' + n(s.amp15) + '%；前5高 ' + n(s.edge) +
+            '；MA5/60/250 ' + n(s.ma5) + '/' + n(s.ma60) + '/' + n(s.ma250);
+        const plusMetrics = plus
+          ? ' · ' + xEsc(s.tierName || '共振') + ' · RSI6 <b>' + n(s.rsi6) + '</b>' +
+            ' · 上影/实体 ' + n(s.upperRatio) + ' · 平台 <b>' + n(s.targetFlatCount, 0) + '</b>次'
+          : '';
         return '<span class="xpg-detail-signal" title="' + xEsc(title) + '">' +
           '<b style="color:' + (role === '前根' ? '#2563eb' : '#d97706') + '">' + role + '</b> ' +
           xEsc(bt.slice(5)) + ' ' + state + ' · 涨幅 <b>+' + n(s.chg) + '%</b> · ' +
-          '实体/前5均 <b>' + n(s.bodyRatio) + '×</b> · 振幅 ' + n(s.amp15) + '%</span>';
+          '实体/前5均 <b>' + n(s.bodyRatio) + '×</b> · 振幅 ' + n(s.amp15) + '%' + plusMetrics + '</span>';
       }).join('');
     } else {
       xBarHtml = '<span>选股bar <b>' + xEsc(pg.bar_time || pg.bar || (xdoc && xdoc.bar_time) || '--') + '</b>' +
@@ -1441,20 +1473,30 @@ function renderPgBar(){
       xSignalHtml = '<span>本根涨幅 <b>+' + n(pg.chg) + '%</b></span>' +
         '<span>实体/前5均实体 <b>' + n(pg.bodyRatio) + '×</b></span>';
     }
-    bar.className = 'pgbar xpg';
+    bar.className = 'pgbar xpg' + (plus ? ' xpgplus' : '');
     bar.style.display = 'flex';
+    const shadowHtml = plus
+      ? '<span>上影/实体 ' + n(pg.upperRatio) + '</span>' +
+        '<span>下影/实体 ' + n(pg.lowerShadowRatio) + '</span>'
+      : '<span>' + (pg.upperRatio == null ? '光头' : '实体/上影 ' + n(pg.upperRatio)) + '</span>';
+    const trendHtml = plus
+      ? '<span>MA250 ' + n(pg.ma250) + '</span>' +
+        '<span>EMA28 ' + n(pg.expma28) + '</span>' +
+        '<span>RSI6 ' + n(pg.rsi6) + '</span>' +
+        '<span>250根平台事件 ' + n(pg.targetFlatCount, 0) + ' 次</span>'
+      : '<span>MA5/60/250 ' + n(pg.ma5) + '/' + n(pg.ma60) + '/' + n(pg.ma250) + '</span>';
+    const addColor = plus ? '#7c3aed' : '#2563eb';
     bar.innerHTML =
-      '<span class="tag">30分钟选股</span>' +
-      '<b>放量大阳突破</b>' +
+      '<span class="tag">' + (plus ? '30分共振' : '30分钟选股') + '</span>' +
+      '<b>' + (plus ? '2号+小苹果' : '放量大阳突破') + '</b>' +
       xBarHtml +
       xSignalHtml +
       (xSigs ? '' : '<span>前5振幅 ' + n(pg.amp15) + '%</span>') +
       '<span>前5高 ' + n(pg.edge) + '</span>' +
-      '<span>' + (pg.upperRatio == null ? '光头' : '实体/上影 ' + n(pg.upperRatio)) + '</span>' +
-      '<span>MA5/60/250 ' + n(pg.ma5) + '/' + n(pg.ma60) + '/' + n(pg.ma250) + '</span>' +
+      shadowHtml + trendHtml +
       '<span>信号价 ' + n(pg.price) + '</span>' +
       (watch.includes(selected) ? '' :
-        '<button id="pgAdd" style="margin-left:auto;height:24px;padding:0 10px;font-size:12px;border-radius:6px;border:1px solid #2563eb;background:#2563eb;color:#fff">＋ 加入自选</button>');
+        '<button id="pgAdd" style="margin-left:auto;height:24px;padding:0 10px;font-size:12px;border-radius:6px;border:1px solid ' + addColor + ';background:' + addColor + ';color:#fff">＋ 加入自选</button>');
     const addX = bar.querySelector('#pgAdd');
     if (addX) addX.addEventListener('click', () => addToWatch(selected));
     return;
@@ -1537,7 +1579,7 @@ function renderSide(){
   $('#importBtn').disabled = !left;
   $('#delSel').disabled = !(selected && watch.includes(selected));
   // 行情可能已在缓存里：重建 DOM 后立刻回填一次
-  watch.concat(candSyms, strategyStore.xpg30.syms).forEach(updateSideItem);
+  watch.concat(candSyms, strategyStore.xpg30.syms, strategyStore.xpg30plus.syms).forEach(updateSideItem);
   renderXpgList();
   syncStrategyChrome();
 }
@@ -1625,7 +1667,8 @@ function deleteSym(sym){
 function importAllCandidates(){
   let added = 0;
   const syms = activeSyms();
-  const strategyName = activeStrategy === 'xpg30' ? '30分钟选股' : '苹顶选股';
+  const strategyName = activeStrategy === 'xpg30plus' ? '30分钟共振'
+    : (activeStrategy === 'xpg30' ? '30分钟选股' : '苹顶选股');
   syms.forEach(sym => {
     if (!watch.includes(sym) && watch.length < MAX) { watch.push(sym); added++; }
   });
@@ -2687,13 +2730,19 @@ function xpgNum(v, digits=2){
   const n = +v;
   return Number.isFinite(n) ? n.toFixed(digits) : '--';
 }
-function xpgState(){ return strategyStore.xpg30; }
-function xpgLeft(){
-  return xpgState().syms.filter(s => !watch.includes(s)).length;
+function xpgState(name){
+  const key = name || (isXpgStrategy(activeStrategy) ? activeStrategy : 'xpg30');
+  return strategyStore[key];
+}
+function xpgLeft(name){
+  const st = xpgState(name);
+  return st.syms.filter(s => !watch.includes(s)).length;
 }
 function syncStrategyChrome(){
-  const isX = activeStrategy === 'xpg30';
+  const isX = isXpgStrategy(activeStrategy);
+  const isPlus = activeStrategy === 'xpg30plus';
   document.body.classList.toggle('strategy-xpg', isX);
+  document.body.classList.toggle('strategy-xpgplus', isPlus);
   document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
     const on = btn.dataset.strategy === activeStrategy;
     btn.classList.toggle('on', on);
@@ -2701,14 +2750,25 @@ function syncStrategyChrome(){
     btn.tabIndex = on ? 0 : -1;
   });
   const pdLeft = candSyms.filter(s => !watch.includes(s)).length;
-  const xLeft = xpgLeft();
-  const xTotal = xpgState().syms.length;
+  const activeX = isX ? activeStrategy : 'xpg30';
+  const xLeft = xpgLeft(activeX);
+  const xTotal = xpgState(activeX).syms.length;
   $('#pdTabCount').textContent = candSyms.length;
-  $('#xpgTabCount').textContent = xpgState().doc ? xTotal : '--';
-  $('#xpgCount').textContent = xpgState().doc ? (xTotal + ' 只') : '--';
+  XPG_STRATEGIES.forEach(name => {
+    const st = xpgState(name);
+    const countEl = document.getElementById(name === 'xpg30plus' ? 'xpgPlusTabCount' : 'xpgTabCount');
+    if (countEl) countEl.textContent = st.doc ? st.syms.length : '--';
+  });
+  $('#xpgCount').textContent = xpgState(activeX).doc ? (xTotal + ' 只') : '--';
   $('#xpgCount').title = '未加入自选 ' + xLeft + ' 只';
+  $('#xpgHeadTitle').textContent = isPlus ? '30分钟共振' : '放量大阳突破';
+  $('#xpgHeadSmall').textContent = isPlus
+    ? '收盘前1分钟 · 当前+前根双bar · 分档涨幅影线 · RSI6/EMA28 · 250根平台'
+    : '收盘前1分钟 · 当前+前根双bar · 涨＞4.5% · 均线多头';
+  $('#xpgFreshBar').title = isPlus ? '点击刷新30分钟共振' : '点击刷新30分钟放量大阳';
   $('#pdTabCount').title = '命中 ' + candSyms.length + ' 只，未加入自选 ' + pdLeft + ' 只';
-  $('#xpgTabCount').title = '命中 ' + xTotal + ' 只，未加入自选 ' + xLeft + ' 只';
+  $('#xpgTabCount').title = '放量大阳：命中 ' + xpgState('xpg30').syms.length + ' 只';
+  $('#xpgPlusTabCount').title = '共振：命中 ' + xpgState('xpg30plus').syms.length + ' 只';
   const left = isX ? xLeft : pdLeft;
   $('#candCount').textContent = pdLeft + ' 只';
   $('#importBtn').textContent = '全部加入自选 (' + left + ')';
@@ -2719,7 +2779,7 @@ function syncStrategyChrome(){
   const empty = $('#empty');
   if (!empty.dataset.pingdingText) empty.dataset.pingdingText = empty.textContent;
   empty.textContent = isX
-    ? '还没有自选股 —— 可在顶部输入代码，或在左侧「30分钟选股」里点「＋」加入；点候选本身可先看K线和盘口。'
+    ? '还没有自选股 —— 可在顶部输入代码，或在左侧30分钟策略里点「＋」加入；点候选本身可先看K线和盘口。'
     : empty.dataset.pingdingText;
 }
 function renderXpgFresh(){
@@ -2768,6 +2828,7 @@ function renderXpgList(){
   const cl = $('#xpgList');
   if (!cl) return;
   const st = xpgState();
+  const plus = activeStrategy === 'xpg30plus';
   const oldScroll = cl.scrollTop || 0;
   cl.innerHTML = '';
   if (!st.syms.length) {
@@ -2793,9 +2854,20 @@ function renderXpgList(){
     const el = document.createElement('div');
     el.className = 'witem ' + (inWatch ? '' : 'cand') + (sym === selected ? ' sel' : '');
     el.dataset.sym = sym;
-    el.title = 'MA5/60/250 ' + xpgNum(it.ma5) + '/' + xpgNum(it.ma60) + '/' + xpgNum(it.ma250) +
-      '；前5振幅 ' + xpgNum(it.amp15) + '%；前5高 ' + xpgNum(it.edge) +
-      (previousSig ? '；前根 ' + (previousSig.bar_time || previousSig.bar) + ' +' + xpgNum(previousSig.chg) + '%' : '');
+    el.title = plus
+      ? 'RSI6 ' + xpgNum(it.rsi6) + '；EMA28 ' + xpgNum(it.expma28) +
+        '；MA250 ' + xpgNum(it.ma250) + '；250根目标平台事件 ' + xpgNum(it.targetFlatCount, 0) +
+        '；前5振幅 ' + xpgNum(it.amp15) + '%' +
+        (previousSig ? '；前根 ' + (previousSig.bar_time || previousSig.bar) + ' +' + xpgNum(previousSig.chg) + '%' : '')
+      : 'MA5/60/250 ' + xpgNum(it.ma5) + '/' + xpgNum(it.ma60) + '/' + xpgNum(it.ma250) +
+        '；前5振幅 ' + xpgNum(it.amp15) + '%；前5高 ' + xpgNum(it.edge) +
+        (previousSig ? '；前根 ' + (previousSig.bar_time || previousSig.bar) + ' +' + xpgNum(previousSig.chg) + '%' : '');
+    const metricsHtml = plus
+      ? '<span>' + xEsc(it.tierName || '共振') + '</span>' +
+        '<span>RSI <b>' + xpgNum(it.rsi6) + '</b></span>' +
+        '<span>平台 <b>' + xpgNum(it.targetFlatCount, 0) + '次</b></span>'
+      : '<span>实体 <b>' + xpgNum(it.bodyRatio) + '×</b></span>' +
+        '<span>振幅 ' + xpgNum(it.amp15) + '%</span>';
     const body =
       '<div class="wl1"><span class="wname">' + xEsc((q && q.name) || it.name || sym.slice(2)) + '</span>' +
         '<span class="wpct flat">--</span></div>' +
@@ -2806,8 +2878,7 @@ function renderXpgList(){
         '<span class="wpx flat">' + xpgNum(it.price) + '</span></div>' +
       '<div class="xpg-sub"><span class="xpg-up">' + gainLabel + ' <b>+' + xpgNum(it.chg) + '%</b></span>' +
         (bothSig && previousSig ? '<span class="xpg-up">前根 <b>+' + xpgNum(previousSig.chg) + '%</b></span>' : '') +
-        '<span>实体 <b>' + xpgNum(it.bodyRatio) + '×</b></span>' +
-        '<span>振幅 ' + xpgNum(it.amp15) + '%</span></div>';
+        metricsHtml + '</div>';
     if (inWatch) {
       el.innerHTML = body;
       el.addEventListener('click', () => selectSym(sym, {scrollDetail: true}));
@@ -2825,15 +2896,18 @@ function renderXpgList(){
   cl.scrollTop = oldScroll;
   renderXpgFresh();
 }
-function loadXpgCandidates(force){
-  const st = xpgState();
+function loadXpgCandidates(force, strategyName){
+  const strategy = XPG_STRATEGIES.includes(strategyName)
+    ? strategyName
+    : (isXpgStrategy(activeStrategy) ? activeStrategy : 'xpg30');
+  const st = xpgState(strategy);
   if (st.loading) return Promise.resolve();
   st.loading = true;
   st.error = '';
   renderXpgFresh();
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
-  return fetch('/stock/candidates.json?strategy=xpg30&t=' + Date.now(), {
+  return fetch('/stock/candidates.json?strategy=' + encodeURIComponent(strategy) + '&t=' + Date.now(), {
     cache: 'no-store', signal: ctrl ? ctrl.signal : undefined,
     headers: {'Accept': 'application/json'},
   }).then(async r => {
@@ -2877,7 +2951,7 @@ function loadXpgCandidates(force){
   });
 }
 function switchStrategy(name){
-  if (name !== 'pingding' && name !== 'xpg30') return;
+  if (!STRATEGY_ORDER.includes(name)) return;
   if (activeStrategy === name) return;
   activeStrategy = name;
   lsSet(STRATEGY_KEY, name);
@@ -2885,9 +2959,9 @@ function switchStrategy(name){
   renderSide();
   renderPgBar();
   updateDetailHeader();
-  if (name === 'xpg30') {
-    const st = xpgState();
-    if (!st.doc || Date.now() - st.lastLoad > 60000) loadXpgCandidates(true);
+  if (isXpgStrategy(name)) {
+    const st = xpgState(name);
+    if (!st.doc || Date.now() - st.lastLoad > 60000) loadXpgCandidates(true, name);
   }
   refreshQuotes(true);
 }
@@ -2896,7 +2970,9 @@ document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
   btn.addEventListener('keydown', ev => {
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
     ev.preventDefault();
-    const next = activeStrategy === 'pingding' ? 'xpg30' : 'pingding';
+    const oldIndex = STRATEGY_ORDER.indexOf(activeStrategy);
+    const delta = ev.key === 'ArrowLeft' ? -1 : 1;
+    const next = STRATEGY_ORDER[(oldIndex + delta + STRATEGY_ORDER.length) % STRATEGY_ORDER.length];
     switchStrategy(next);
     const target = document.querySelector('#strategyTabs [data-strategy="' + next + '"]');
     if (target) target.focus();
@@ -2905,18 +2981,22 @@ document.querySelectorAll('#strategyTabs [data-strategy]').forEach(btn => {
 $('#xpgFreshBar').addEventListener('click', () => loadXpgCandidates(true));
 $('#refreshBtn').addEventListener('click', () => loadXpgCandidates(true));
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && activeStrategy === 'xpg30' && Date.now() - xpgState().lastLoad > 60000) {
+  if (!document.hidden && isXpgStrategy(activeStrategy) && Date.now() - xpgState().lastLoad > 60000) {
     loadXpgCandidates(true);
   }
 });
 setInterval(() => {
-  if (!document.hidden && Date.now() - xpgState().lastLoad > 55000) loadXpgCandidates(false);
+  if (document.hidden) return;
+  const name = isXpgStrategy(activeStrategy) ? activeStrategy : 'xpg30';
+  if (Date.now() - xpgState(name).lastLoad > 55000) loadXpgCandidates(false, name);
 }, 60000);
-window.__xpg30 = {refresh: () => loadXpgCandidates(true), state: xpgState};
+window.__xpg30 = {refresh: () => loadXpgCandidates(true, 'xpg30'), state: () => xpgState('xpg30')};
+window.__xpg30plus = {refresh: () => loadXpgCandidates(true, 'xpg30plus'), state: () => xpgState('xpg30plus')};
 syncStrategyChrome();
 
 boot();
-loadXpgCandidates(false);
+loadXpgCandidates(false, 'xpg30');
+loadXpgCandidates(false, 'xpg30plus');
 })();
 </script>
 <script data-cf-analytics="v1">(function(){try{if(navigator.doNotTrack==="1")return;var ev="view";var p=location.pathname.replace(/[?#].*$/,"")||"/";var r=document.referrer;var send=function(){var b=new Blob([JSON.stringify({p:p,r:r,e:ev})],{type:"application/json"});if(navigator.sendBeacon){navigator.sendBeacon("/api/track",b);}else{fetch("/api/track",{method:"POST",body:b,keepalive:true,mode:"cors"}).catch(function(){});}};send();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var href=a.getAttribute("href")||"";if(/^https?:\/\//i.test(href)&&href.indexOf("comprimefotos.com")<0){ev="outbound";send();ev="view";}},true);}catch(e){}})();</script>
